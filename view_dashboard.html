@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Dashboard</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f4f6f9;
+}
+
+/* HEADER */
+header{
+    background:#0b5ed7;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+/* CONTAINER */
+.container{
+    width:90%;
+    max-width:1000px;
+    margin:20px auto;
+}
+
+/* SUMMARY */
+.summary{
+    display:flex;
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.box{
+    flex:1;
+    background:#0b5ed7;
+    color:white;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+}
+
+/* CARD */
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+th{
+    background:#0b5ed7;
+    color:white;
+}
+
+button{
+    padding:8px 12px;
+    background:#0b5ed7;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>👤 Patient Dashboard</h2>
+    <button onclick="logout()">Logout</button>
+</header>
+
+<div class="container">
+
+<!-- SUMMARY -->
+<div class="summary">
+  <div class="box">
+    <h3 id="totalAppointments">0</h3>
+    <p>Appointments</p>
+  </div>
+
+  <div class="box">
+    <h3 id="totalCheckups">0</h3>
+    <p>Checkups</p>
+  </div>
+</div>
+
+<!-- PROFILE -->
+<div class="card">
+    <h3>Patient Profile</h3>
+    <p id="userProfile"></p>
+</div>
+
+<!-- CHECKUPS -->
+<div class="card">
+    <h3>Your Checkups</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Hospital</th>
+                <th>Specialist</th>
+                <th>Fees</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+
+        <tbody id="checkupTable"></tbody>
+    </table>
+</div>
+
+<!-- APPOINTMENTS -->
+<div class="card">
+    <h3>Your Appointments</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Doctor</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+
+        <tbody id="appointmentTable"></tbody>
+    </table>
+</div>
+
+<!-- VIDEO -->
+<div class="card">
+    <h3>Video Consultation</h3>
+    <button onclick="startCall()">Start Video Call</button>
+</div>
+
+</div>
+
+<script>
+// ================= PROFILE =================
+function showProfile(){
+    const email = localStorage.getItem("userEmail");
+
+    if(email){
+        document.getElementById("userProfile").innerText = "👤 " + email;
+    } else {
+        document.getElementById("userProfile").innerText = "Not logged in";
+    }
+}
+
+// ================= LOAD CHECKUPS =================
+async function loadCheckups(){
+    const email = localStorage.getItem("userEmail");
+
+    const res = await fetch(`http://localhost:3000/checkups/${email}`);
+    const data = await res.json();
+
+    document.getElementById("totalCheckups").innerText = data.length;
+
+    const table = document.getElementById("checkupTable");
+    table.innerHTML = "";
+
+    data.forEach(item=>{
+        table.innerHTML += `
+        <tr>
+            <td>${item.hospital}</td>
+            <td>${item.specialist}</td>
+            <td>${item.fees}</td>
+            <td>
+                <button onclick="deleteCheckup(${item.id})">Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+// ================= DELETE =================
+async function deleteCheckup(id){
+    await fetch(`http://localhost:3000/checkup/${id}`, {
+        method: "DELETE"
+    });
+
+    alert("Deleted ✅");
+    loadCheckups();
+}
+
+// ================= LOAD APPOINTMENTS =================
+async function loadAppointments(){
+    const email = localStorage.getItem("userEmail");
+
+    const res = await fetch(`http://localhost:3000/appointments/${email}`);
+    const data = await res.json();
+
+    document.getElementById("totalAppointments").innerText = data.length;
+
+    const table = document.getElementById("appointmentTable");
+    table.innerHTML = "";
+
+    data.forEach(item=>{
+        table.innerHTML += `
+        <tr>
+            <td>${item.doctor}</td>
+            <td>${item.date}</td>
+        </tr>`;
+    });
+}
+
+// ================= VIDEO =================
+function startCall(){
+    const room = "doctor123";
+    window.open(`https://meet.jit.si/${room}`, "_blank");
+}
+
+// ================= LOGOUT =================
+function logout(){
+    localStorage.removeItem("userEmail");
+    window.location.href = "login.html";
+}
+
+// INIT
+showProfile();
+loadCheckups();
+loadAppointments();
+async function loadCheckups(){
+    const email = localStorage.getItem("userEmail");
+
+    const res = await fetch(`http://localhost:3000/checkups/${email}`);
+    const data = await res.json();
+
+    const table = document.getElementById("checkupTable");
+    table.innerHTML = "";
+
+    data.forEach(item=>{
+        table.innerHTML += `
+        <tr>
+            <td>${item.hospital}</td>
+            <td>${item.specialist}</td>
+            <td>${item.fees}</td>
+        </tr>`;
+    });
+}
+</script>
+
+</body>
+</html>

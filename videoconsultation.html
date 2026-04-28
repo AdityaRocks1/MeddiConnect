@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>MediConnect | Video Consultation Platform</title>
+  <!-- Google Fonts & Font Awesome -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0b2b3b 0%, #1a4a5f 100%);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    /* Main container */
+    .consultation-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: #f8fafc;
+      border-radius: 2rem;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Header */
+    .consult-header {
+      background: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, #0f5c6b, #2c9c7c);
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      color: white;
+    }
+
+    .logo-section h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #0f3b4a;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .status-badge {
+      background: #f1f5f9;
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      transition: all 0.3s ease;
+    }
+
+    .status-badge.live {
+      background: #e6f7ec;
+      color: #1e7b48;
+    }
+
+    .status-badge.waiting {
+      background: #fff3e0;
+      color: #c47b2e;
+    }
+
+    .status-badge i {
+      margin-right: 6px;
+    }
+
+    .call-btn {
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .start-call-btn {
+      background: #10b981;
+      color: white;
+    }
+
+    .start-call-btn:hover {
+      background: #059669;
+      transform: scale(0.98);
+    }
+
+    .end-call-btn {
+      background: #dc2626;
+      color: white;
+    }
+
+    .end-call-btn:hover {
+      background: #b91c1c;
+      transform: scale(0.98);
+    }
+
+    .call-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Main grid: video + sidebar */
+    .consultation-grid {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    /* Video area */
+    .video-area {
+      flex: 3;
+      min-width: 300px;
+      background: #0f172a;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .main-video {
+      background: #1e293b;
+      border-radius: 1.5rem;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+
+    .doctor-feed {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #2d3e5a, #1a2a3a);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .waiting-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      z-index: 10;
+    }
+
+    .waiting-overlay i {
+      font-size: 3rem;
+      color: #10b981;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.1); }
+    }
+
+    .doctor-avatar {
+      width: 110px;
+      height: 110px;
+      background: #3b5c7a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      border: 3px solid #4ade80;
+    }
+
+    .doctor-name {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .doctor-title {
+      font-size: 0.8rem;
+      opacity: 0.8;
+    }
+
+    .video-controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .control-btn {
+      background: #334155;
+      border: none;
+      color: white;
+      width: 52px;
+      height: 52px;
+      border-radius: 60px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .control-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .control-btn.active {
+      background: #4ade80;
+      color: #0f172a;
+    }
+
+    .control-btn.danger {
+      background: #dc2626;
+    }
+
+    .control-btn:hover:not(:disabled) {
+      transform: scale(1.05);
+      background: #475569;
+    }
+
+    /* Self preview (small PIP) */
+    .self-preview {
+      position: relative;
+      width: 180px;
+      background: #111827;
+      border-radius: 1rem;
+      overflow: hidden;
+      border: 2px solid #4ade80;
+      align-self: flex-end;
+      margin-top: -80px;
+      margin-right: 1rem;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      transition: all 0.3s ease;
+    }
+
+    .self-preview.disabled {
+      opacity: 0.5;
+      border-color: #64748b;
+    }
+
+    .self-video-sim {
+      background: #2d3748;
+      aspect-ratio: 4/3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      gap: 8px;
+    }
+
+    .self-video-sim i {
+      font-size: 2.2rem;
+      opacity: 0.7;
+    }
+
+    .cam-label {
+      font-size: 0.7rem;
+      background: rgba(0,0,0,0.6);
+      padding: 4px 8px;
+      border-radius: 20px;
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      color: white;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      flex: 1.2;
+      min-width: 280px;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid #e2e8f0;
+    }
+
+    .patient-card {
+      padding: 1.5rem;
+      background: #fef9e6;
+      border-bottom: 1px solid #f0e5cf;
+    }
+
+    .patient-name {
+      font-weight: 700;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .patient-detail {
+      font-size: 0.8rem;
+      color: #5b6e8c;
+      margin-top: 8px;
+    }
+
+    .appointment-time {
+      margin-top: 10px;
+      background: #eef2ff;
+      padding: 0.5rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      display: inline-block;
+    }
+
+    .chat-section {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      gap: 0.8rem;
+      background: #ffffff;
+    }
+
+    .chat-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #1e4663;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #eef2f8;
+      padding-bottom: 8px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 5px;
+    }
+
+    .chat-bubble {
+      max-width: 90%;
+      padding: 8px 12px;
+      border-radius: 1rem;
+      font-size: 0.8rem;
+      line-height: 1.4;
+    }
+
+    .chat-bubble.doctor {
+      background: #e3f2fd;
+      align-self: flex-start;
+      border-bottom-left-radius: 0.2rem;
+      color: #1a4c6e;
+    }
+
+    .chat-bubble.patient {
+      background: #dcfce7;
+      align-self: flex-end;
+      border-bottom-right-radius: 0.2rem;
+      color: #166534;
+    }
+
+    .chat-input-area {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chat-input-area input {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 60px;
+      font-size: 0.8rem;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .chat-input-area input:disabled {
+      background: #f1f5f9;
+      cursor: not-allowed;
+    }
+
+    .chat-input-area button {
+      background: #0f5c6b;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 40px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .chat-input-area button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .notes-section {
+      padding: 1rem;
+      border-top: 1px solid #eef2f8;
+      background: #fafcff;
+    }
+
+    .notes-title {
+      font-weight: 600;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+
+    .consult-notes {
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 0.75rem;
+      color: #334155;
+      resize: vertical;
+      width: 100%;
+      border: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .consult-notes:disabled {
+      background: #e9ecef;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 860px) {
+      .self-preview {
+        width: 130px;
+        margin-top: -50px;
+      }
+      .video-area {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="consultation-container">
+  <div class="consult-header">
+    <div class="logo-section">
+      <div class="logo-icon"><i class="fas fa-video"></i></div>
+      <h2>MediConnect • Video Consultation</h2>
+    </div>
+    <div class="header-status">
+      <div class="status-badge waiting" id="statusBadge">
+        <i class="fas fa-clock"></i> Waiting to start
+      </div>
+      <button class="call-btn start-call-btn" id="startCallBtn">
+        <i class="fas fa-phone-alt"></i> Start Call
+      </button>
+      <button class="call-btn end-call-btn" id="endCallBtn" disabled>
+        <i class="fas fa-phone-slash"></i> End Call
+      </button>
+    </div>
+  </div>
+
+  <div class="consultation-grid">
+    <!-- Video Area -->
+    <div class="video-area">
+      <div class="main-video">
+        <div class="doctor-feed" id="doctorFeed">
+          <div class="waiting-overlay" id="waitingOverlay">
+            <i class="fas fa-video"></i>
+            <h3 style="color: white;">Ready to connect</h3>
+            <p style="color: #cbd5e1;">Click "Start Call" to begin your consultation</p>
+            <div style="margin-top: 1rem;">
+              <i class="fas fa-shield-alt"></i> Secure & Encrypted
+            </div>
+          </div>
+          <div id="doctorContent" style="display: none; text-align: center;">
+            <div class="doctor-avatar"><i class="fas fa-user-md"></i></div>
+            <div class="doctor-name">Dr. Anuj, MD</div>
+            <div class="doctor-title">Internal Medicine Specialist</div>
+            <div style="font-size: 0.7rem; margin-top: 12px; opacity: 0.7;">
+              <i class="fas fa-video"></i> Camera active
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Self Preview -->
+      <div class="self-preview disabled" id="selfPreviewWrapper">
+        <div class="self-video-sim" id="selfPreview">
+          <i class="fas fa-user-circle"></i>
+          <span style="font-size: 0.7rem;">You (Patient)</span>
+          <i class="fas fa-camera" style="font-size: 0.9rem;"></i>
+        </div>
+        <div class="cam-label"><i class="fas fa-camera"></i> Self view</div>
+      </div>
+
+      <!-- Video Controls -->
+      <div class="video-controls">
+        <button class="control-btn" id="toggleMicBtn" disabled title="Mute / Unmute">
+          <i class="fas fa-microphone"></i>
+        </button>
+        <button class="control-btn" id="toggleCamBtn" disabled title="Turn Camera On/Off">
+          <i class="fas fa-video"></i>
+        </button>
+        <button class="control-btn" id="shareScreenBtn" disabled title="Share Screen">
+          <i class="fas fa-desktop"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="patient-card">
+        <div class="patient-name">
+          <i class="fas fa-user-circle" style="font-size: 1.5rem; color: #0f5c6b;"></i> 
+          Emily Rodriguez
+        </div>
+        <div class="patient-detail"><i class="fas fa-calendar-alt"></i> Age: 34 • Female • ID: #MR-8821</div>
+        <div class="appointment-time"><i class="fas fa-clock"></i> Consultation: Today, 2:30 PM - 3:15 PM</div>
+        <div style="margin-top: 10px; font-size: 0.7rem; background: #e6f0fa; border-radius: 12px; padding: 8px;">
+          <i class="fas fa-stethoscope"></i> Reason: Persistent cough & seasonal allergies review
+        </div>
+      </div>
+
+      <!-- Live Chat -->
+      <div class="chat-section">
+        <div class="chat-title"><i class="fas fa-comment-medical"></i> Consultation Chat</div>
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-bubble doctor">
+            <strong>Dr. Anuj:</strong> Hello! I'll be ready for our consultation once you start the call. Looking forward to helping you today.
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" id="chatInput" placeholder="Chat will be available during the call..." disabled autocomplete="off">
+          <button id="sendChatBtn" disabled><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+
+      <!-- Consultation Notes -->
+      <div class="notes-section">
+        <div class="notes-title"><i class="fas fa-notes-medical"></i> Consultation Notes</div>
+        <textarea class="consult-notes" id="consultNotes" placeholder="Notes will be available during the consultation..." disabled>• Patient: Emily Rodriguez
+• Reason: Persistent cough, seasonal allergies
+• Waiting for call to start</textarea>
+        <div style="font-size: 0.65rem; margin-top: 6px; color: #5f7d9c;">
+          <i class="fas fa-lock"></i> Notes will be editable during consultation
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Call state management
+  let isCallActive = false;
+  let isMicMuted = false;
+  let isCamOff = false;
+  
+  // DOM elements
+  const startCallBtn = document.getElementById('startCallBtn');
+  const endCallBtn = document.getElementById('endCallBtn');
+  const statusBadge = document.getElementById('statusBadge');
+  const waitingOverlay = document.getElementById('waitingOverlay');
+  const doctorContent = document.getElementById('doctorContent');
+  const toggleMicBtn = document.getElementById('toggleMicBtn');
+  const toggleCamBtn = document.getElementById('toggleCamBtn');
+  const shareScreenBtn = document.getElementById('shareScreenBtn');
+  const selfPreviewWrapper = document.getElementById('selfPreviewWrapper');
+  const selfPreview = document.getElementById('selfPreview');
+  const chatInput = document.getElementById('chatInput');
+  const sendChatBtn = document.getElementById('sendChatBtn');
+  const chatMessagesContainer = document.getElementById('chatMessages');
+  const consultNotes = document.getElementById('consultNotes');
+  
+  // Helper: add chat message
+  function addChatMessage(sender, message, isUser = false) {
+    const msgDiv = document.createElement('div');
+    msgDiv.className = `chat-bubble ${isUser ? 'patient' : 'doctor'}`;
+    const prefix = isUser ? '<strong>You:</strong> ' : '<strong>Dr. Anuj:</strong> ';
+    msgDiv.innerHTML = prefix + message;
+    chatMessagesContainer.appendChild(msgDiv);
+    chatMessagesContainer.scrollTop = chatMessagesContainer.scrollHeight;
+  }
+  
+  // Send chat message
+  function sendChatMessage() {
+    if (!isCallActive) return;
+    const text = chatInput.value.trim();
+    if (text === "") return;
+    addChatMessage('patient', text, true);
+    chatInput.value = '';
+    
+    // Simulate doctor reply
+    setTimeout(() => {
+      if (isCallActive) {
+        simulateDoctorReply(text);
+      }
+    }, 800);
+  }
+  
+  // Simulate doctor intelligent response
+  function simulateDoctorReply(userMsg) {
+    const lowerMsg = userMsg.toLowerCase();
+    let reply = "";
+    
+    if (lowerMsg.includes('cough') || lowerMsg.includes('coughing')) {
+      reply = "Thank you for letting me know. Is the cough dry or productive? Any changes in the last day?";
+    } 
+    else if (lowerMsg.includes('chest') || lowerMsg.includes('tightness')) {
+      reply = "Chest tightness can be related to allergies or respiratory issues. Rate your discomfort on scale 1-10?";
+    }
+    else if (lowerMsg.includes('fever') || lowerMsg.includes('temperature')) {
+      reply = "If fever develops, please monitor. Let me know if it exceeds 100.4°F.";
+    }
+    else if (lowerMsg.includes('medication') || lowerMsg.includes('medicine')) {
+      reply = "Based on your chart, over-the-counter antihistamines might help. I'll send a recommendation after our call.";
+    }
+    else if (lowerMsg.includes('allergy') || lowerMsg.includes('pollen')) {
+      reply = "Seasonal allergies can cause cough and chest tightness. Have you tried any allergy medications recently?";
+    }
+    else {
+      reply = "I appreciate you sharing that. Anything else you'd like to discuss about your symptoms?";
+    }
+    
+    addChatMessage('doctor', reply, false);
+    
+    // Auto-update notes
+    const currentNotes = consultNotes.value;
+    if (lowerMsg.includes('cough') && !currentNotes.includes("cough discussed")) {
+      consultNotes.value = currentNotes + "\n• Patient discussed cough during consultation";
+    }
+  }
+  
+  // Start Call Function
+  function startCall() {
+    if (isCallActive) return;
+    
+    isCallActive = true;
+    
+    // Update UI
+    waitingOverlay.style.display = 'none';
+    doctorContent.style.display = 'block';
+    selfPreviewWrapper.classList.remove('disabled');
+    
+    // Update status badge
+    statusBadge.innerHTML = '<i class="fas fa-circle" style="color: #22c55e; font-size: 0.7rem;"></i> Live Consultation • In Progress';
+    statusBadge.className = 'status-badge live';
+    
+    // Update buttons
+    startCallBtn.disabled = true;
+    endCallBtn.disabled = false;
+    
+    // Enable video controls
+    toggleMicBtn.disabled = false;
+    toggleCamBtn.disabled = false;
+    shareScreenBtn.disabled = false;
+    
+    // Enable chat
+    chatInput.disabled = false;
+    sendChatBtn.disabled = false;
+    
+    // Enable notes
+    consultNotes.disabled = false;
+    
+    // Add system message
+    addChatMessage('doctor', 'Call started! I can see you now. How are you feeling today?', false);
+    
+    // Simulate doctor's greeting after call starts
+    setTimeout(() => {
+      if (isCallActive) {
+        addChatMessage('doctor', "I've reviewed your chart. Let's discuss your persistent cough and any triggers you've noticed.", false);
+      }
+    }, 1500);
+    
+    // Show toast notification
+    showToast("Call connected successfully", "success");
+  }
+  
+  // End Call Function
+  function endCall() {
+    if (!isCallActive) return;
+    
+    if (confirm("Are you sure you want to end the video consultation?")) {
+      isCallActive = false;
+      
+      // Show waiting overlay again
+      waitingOverlay.style.display = 'flex';
+      doctorContent.style.display = 'none';
+      selfPreviewWrapper.classList.add('disabled');
+      
+      // Update status badge
+      statusBadge.innerHTML = '<i class="fas fa-clock"></i> Call Ended';
+      statusBadge.className = 'status-badge waiting';
+      
+      // Update buttons
+      startCallBtn.disabled = false;
+      endCallBtn.disabled = true;
+      
+      // Disable video controls
+      toggleMicBtn.disabled = true;
+      toggleCamBtn.disabled = true;
+      shareScreenBtn.disabled = true;
+      
+      // Reset mic/cam states
+      isMicMuted = false;
+      isCamOff = false;
+      toggleMicBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      toggleMicBtn.classList.remove('danger');
+      toggleMicBtn.style.background = '#334155';
+      toggleCamBtn.innerHTML = '<i class="fas fa-video"></i>';
+      toggleCamBtn.classList.remove('danger');
+      toggleCamBtn.style.background = '#334155';
+      
+      // Reset self preview
+      selfPreview.innerHTML = `<i class="fas fa-user-circle"></i><span style="font-size: 0.7rem;">You (Patient)</span><i class="fas fa-camera" style="font-size: 0.9rem;"></i>`;
+      
+      // Disable chat
+      chatInput.disabled = true;
+      sendChatBtn.disabled = true;
+      
+      // Disable notes but keep content
+      consultNotes.disabled = true;
+      
+      // Add end call message
+      addChatMessage('doctor', 'Thank you for the consultation. Please follow up in 2 weeks if symptoms persist. Take care!', false);
+      
+      // Show toast
+      showToast("Call ended. Thank you for using MediConnect", "info");
+    }
+  }
+  
+  // Toggle microphone
+  function toggleMic() {
+    if (!isCallActive) return;
+    isMicMuted = !isMicMuted;
+    if (isMicMuted) {
+      toggleMicBtn.innerHTML = '<i class="fas fa-microphone-slash"></i>';
+      toggleMicBtn.classList.add('danger');
+      toggleMicBtn.style.background = '#dc2626';
+      showToast("Microphone muted", "info");
+    } else {
+      toggleMicBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      toggleMicBtn.classList.remove('danger');
+      toggleMicBtn.style.background = '#334155';
+      showToast("Microphone unmuted", "info");
+    }
+  }
+  
+  // Toggle camera
+  function toggleCamera() {
+    if (!isCallActive) return;
+    isCamOff = !isCamOff;
+    if (isCamOff) {
+      selfPreview.innerHTML = `<i class="fas fa-video-slash" style="font-size: 2rem;"></i><span style="font-size:0.7rem;">Camera off</span>`;
+      toggleCamBtn.innerHTML = '<i class="fas fa-video-slash"></i>';
+      toggleCamBtn.classList.add('danger');
+      toggleCamBtn.style.background = '#dc2626';
+      showToast("Camera turned off", "info");
+    } else {
+      selfPreview.innerHTML = `<i class="fas fa-user-circle"></i><span style="font-size: 0.7rem;">You (Patient)</span><i class="fas fa-camera" style="font-size: 0.9rem;"></i>`;
+      toggleCamBtn.innerHTML = '<i class="fas fa-video"></i>';
+      toggleCamBtn.classList.remove('danger');
+      toggleCamBtn.style.background = '#334155';
+      showToast("Camera activated", "info");
+    }
+  }
+  
+  // Share screen simulation
+  function shareScreen() {
+    if (!isCallActive) return;
+    showToast("Screen share requested (demo mode)", "info");
+    addChatMessage('doctor', "I see you're trying to share your screen. This would show your screen securely in a real consultation.", false);
+  }
+  
+  // Toast notification
+  function showToast(message, type) {
+    let toast = document.createElement('div');
+    toast.innerText = message;
+    toast.style.position = 'fixed';
+    toast.style.bottom = '20px';
+    toast.style.left = '50%';
+    toast.style.transform = 'translateX(-50%)';
+    toast.style.backgroundColor = type === 'success' ? '#10b981' : '#1f2937';
+    toast.style.color = 'white';
+    toast.style.padding = '10px 20px';
+    toast.style.borderRadius = '40px';
+    toast.style.fontSize = '0.8rem';
+    toast.style.zIndex = '1000';
+    toast.style.fontWeight = '500';
+    toast.style.boxShadow = '0 4px 12px rgba(0,0,0,0.2)';
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.remove();
+    }, 2000);
+  }
+  
+  // Event listeners
+  startCallBtn.addEventListener('click', startCall);
+  endCallBtn.addEventListener('click', endCall);
+  toggleMicBtn.addEventListener('click', toggleMic);
+  toggleCamBtn.addEventListener('click', toggleCamera);
+  shareScreenBtn.addEventListener('click', shareScreen);
+  sendChatBtn.addEventListener('click', sendChatMessage);
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && isCallActive) {
+      e.preventDefault();
+      sendChatMessage();
+    }
+  });
+  
+  // Add pulsing effect for doctor camera when call is active
+  const stylePulse = document.createElement('style');
+  stylePulse.textContent = `
+    .doctor-feed {
+      position: relative;
+    }
+    .doctor-feed::after {
+      content: '';
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      width: 12px;
+      height: 12px;
+      background-color: #4ade80;
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 #4ade80;
+      animation: pulse-green 1.5s infinite;
+    }
+    @keyframes pulse-green {
+      0% { transform: scale(0.9); opacity: 1; }
+      70% { transform: scale(1.5); opacity: 0.5; }
+      100% { transform: scale(0.9); opacity: 1; }
+    }
+  `;
+  document.head.appendChild(stylePulse);
+  
+  // Initial setup
+  console.log("Video consultation ready - Click 'Start Call' to begin");
+</script>
+</body>
+</html>

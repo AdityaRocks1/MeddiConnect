@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Healthcare Records</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f4f6f9;
+}
+
+header{
+    background:#0b5ed7;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+
+/* CONTAINER */
+.container{
+    width:90%;
+    max-width:900px;
+    margin:20px auto;
+}
+
+/* CARD */
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px;
+    background:#0b5ed7;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* TABLE */
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+th{
+    background:#0b5ed7;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>📂 Healthcare Records</header>
+
+<div class="container">
+
+<!-- ADD RECORD -->
+<div class="card">
+    <h3>Add Record</h3>
+
+    <input type="text" id="patientName" placeholder="Patient Name">
+    <input type="text" id="doctor" placeholder="Doctor Name">
+    <input type="date" id="date">
+    <textarea id="diagnosis" placeholder="Diagnosis / Notes"></textarea>
+
+    <button onclick="addRecord()">Save Record</button>
+</div>
+
+<!-- RECORD LIST -->
+<div class="card">
+    <h3>Medical Records</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Doctor</th>
+                <th>Date</th>
+                <th>Diagnosis</th>
+            </tr>
+        </thead>
+
+        <tbody id="recordTable"></tbody>
+    </table>
+</div>
+
+</div>
+
+<script>
+
+let records = [];
+
+// ADD RECORD
+function addRecord(){
+    const name = document.getElementById("patientName").value;
+    const doctor = document.getElementById("doctor").value;
+    const date = document.getElementById("date").value;
+    const diagnosis = document.getElementById("diagnosis").value;
+
+    if(!name || !doctor || !date || !diagnosis){
+        alert("Fill all fields ❌");
+        return;
+    }
+
+    records.push({ name, doctor, date, diagnosis });
+
+    loadRecords();
+
+    // clear form
+    document.getElementById("patientName").value="";
+    document.getElementById("doctor").value="";
+    document.getElementById("date").value="";
+    document.getElementById("diagnosis").value="";
+}
+
+// LOAD RECORDS
+function loadRecords(){
+    const table = document.getElementById("recordTable");
+    table.innerHTML = "";
+
+    records.forEach(item=>{
+        table.innerHTML += `
+        <tr>
+            <td>${item.name}</td>
+            <td>${item.doctor}</td>
+            <td>${item.date}</td>
+            <td>${item.diagnosis}</td>
+        </tr>`;
+    });
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Checkup</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f4f6f9;
+}
+
+/* HEADER */
+header{
+    background:#0b5ed7;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+}
+
+/* CONTAINER */
+.container{
+    width:90%;
+    max-width:500px;
+    margin:40px auto;
+}
+
+/* CARD */
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* FORM */
+select{
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#0b5ed7;
+    color:white;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#084298;
+}
+</style>
+</head>
+
+<body>
+
+<header>🏥 Health Checkup Booking</header>
+
+<div class="container">
+  <div class="card">
+    <h2>Book Your Checkup</h2>
+
+    <!-- HOSPITAL -->
+    <select id="hospital">
+      <option value="">Select Hospital</option>
+      <option>City Hospital</option>
+      <option>Max Hospital</option>
+      <option>Fortis Hospital</option>
+    </select>
+
+    <!-- SPECIALIST -->
+    <select id="specialist">
+      <option value="">Select Specialist</option>
+      <option>Cardiologist</option>
+      <option>Neurologist</option>
+      <option>Orthopedic</option>
+    </select>
+
+    <!-- FEES -->
+<select id="fees" disabled>
+  <option value="">Fees will be auto selected</option>
+</select>
+
+    <!-- BUTTON -->
+    <button onclick="bookCheckup()">Book Checkup</button>
+  </div>
+</div>
+
+<script>
+async function bookCheckup() {
+  const hospital = document.getElementById("hospital").value;
+  const specialist = document.getElementById("specialist").value;
+  const fees = document.getElementById("fees").value;
+
+  if (!hospital || !specialist || !fees) {
+    alert("Please select all fields ❌");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:3000/checkup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ hospital, specialist, fees })
+    });
+
+    const data = await res.json();
+
+    alert(data.message || data.error);
+
+  } catch (err) {
+    alert("Server not connected ❌");
+  }
+}
+
+// mapping specialist → fees
+const feeMap = {
+  "Cardiologist": "500",
+  "Neurologist": "1000",
+  "Orthopedic": "1500"
+};
+
+// when specialist changes
+document.getElementById("specialist").addEventListener("change", function() {
+  const specialist = this.value;
+  const fees = feeMap[specialist] || "";
+
+  const feesDropdown = document.getElementById("fees");
+
+  feesDropdown.innerHTML = `<option value="${fees}">${fees || "Select Specialist First"}</option>`;
+});
+async function bookCheckup() {
+  const hospital = document.getElementById("hospital").value;
+  const specialist = document.getElementById("specialist").value;
+  const fees = document.getElementById("fees").value;
+
+  const email = localStorage.getItem("userEmail"); // 👈 IMPORTANT
+
+  const res = await fetch("http://localhost:3000/checkup", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      hospital,
+      specialist,
+      fees,
+      user_email: email   // 👈 SAVE USER
+    })
+  });
+
+  const data = await res.json();
+  alert(data.message);
+}
+
+</script>
+
+</body>
+</html>

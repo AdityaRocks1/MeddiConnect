@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mediconnect</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Libertinus+Keyboard&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=chevron_right" />
+    <link rel="stylesheet" href="hackathon.css">
+    <script src="hackathon.js"></script>
+</head>
+
+<body>
+    <!-- Examvora Website Content -->
+    <header class="site-header">
+        <div class="header-inner">
+            <div class="logo">
+                <div id="menuToggle">
+                    <input type="checkbox" id="menuCheckbox" aria-label="Toggle menu" />
+                    <label class="menuBtn" for="menuCheckbox" tabindex="0" aria-hidden="false">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </label>
+                    <ul id="menu">
+                        <li>
+                             <i class="fa-solid fa-house"></i>
+                            <a href="#">Home</a>  
+                        <li>
+                            <i class="fa-solid fa-circle-info"></i>
+                            <a href="info.html">Info</a>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-user"></i>
+                            <a href="find_a_doctor.html">find a doctor</a>
+                        </li>
+                        <li>
+                            <i class="fa-solid fa-address-card"></i>
+                            <a href="#">contact</a>
+                        </li>
+                    </ul>
+                </div>
+                <img src="https://static.vecteezy.com/system/resources/previews/004/533/442/non_2x/arrow-on-white-background-free-vector.jpg"
+                    alt="logo">
+                <span class="title">Mediconnect</span>
+            </div>
+            <div class="h11">
+                <ul class="nav-link">
+                    <li>
+                        <i class="fa-solid fa-house"></i>
+                        <a href="#">Home</a>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <a href="find_a_doctor.html">doctor specialist</a>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-chart-line"></i>
+                        <a href="view_dashboard.html">Dashboard</a>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-user"></i>
+                        <a href="login.html">User Profile</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <div class="connect_doctor">
+        <a href="https://mediconnect-video-call.vercel.app/" target="_blank">
+            <div class="tooltip">
+                <img src="doctor.png" alt="Logo" style="background-color: aqua; ">
+                <span class="tooltiptext">Video connect with doctor</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="test-option">
+        <section class="test">
+            <video autoplay muted loop id="bg-video">
+                <source src="https://www.pexels.com/download/video/7584841/" type="video/mp4">
+                Your browser does not support HTML5 video.
+            </video>
+            <h1>⚡ Quick Checkup. Big results.</h1>
+            <div class="row">
+                <a class="btn" href="appointment.html" target="_self">Appointment-Patient</a>
+                <a class="btn" href="view_dashboard.html">View Dashboard</a>
+                <a class="btn" href="cheakup.html">Book Health Check</a>
+                <a class="btn" href="getexpert.html">Get Expert Opinion</a>
+            </div>
+        </section>
+    </div>
+
+    <section class="services-section" id="services">
+        <h2 class="section-title">Our Medical Services</h2>
+        <p class="section-subtitle">Comprehensive healthcare solutions at your fingertips</p>
+        
+        <div class="services-grid">
+            <div class="service-card">
+                <div class="service-icon"><i class="fas fa-brain"></i></div>
+                
+                    <a href="Aipharmacy.html " style="text-decoration: none;">Ai medical assistant</a>
+                
+                <p>Get instant preliminary diagnosis and health advice from our intelligent AI chatbot.</p>
+                <a href="#" class="service-link">Try Now <i class="fas fa-arrow-right"></i></a>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon"><i class="fas fa-video"></i></div>
+                <a href="videoconsultation.html" style="text-decoration: none;">video consultaion</a>
+                <p>Connect with certified doctors for live video consultations from anywhere.</p>
+                <a href="#" class="service-link">Book Now <i class="fas fa-arrow-right"></i></a>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon"><i class="fas fa-pills"></i></div>
+                <a href="digital.html" style="text-decoration: none;">Digital Pharmacy</a>
+                <p>Upload prescriptions and get medicines delivered to your doorstep.</p>
+                <a href="#" class="service-link">Order Now <i class="fas fa-arrow-right"></i></a>
+            </div>
+            
+            <div class="service-card">
+                <div class="service-icon"><i class="fas fa-file-medical"></i></div>
+                <a href="records.html" style="text-decoration: none;">health records</a>
+                <p>Secure digital health records accessible anytime, anywhere.</p>
+                <a href="#" class="service-link">View Records <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+    <div class="online">
+        <h2>Departments</h2>
+        <p></p>
+
+        <div class="card-container">
+            <input type="radio" class="card" name="tab" checked>
+            <input type="radio" class="card" name="tab">
+            <input type="radio" class="card" name="tab">
+            <input type="radio" class="card" name="tab">
+            <input type="radio" class="card" name="tab">
+            <input type="radio" class="card" name="tab">
+            <div class="card">
+                <span> cardiology</span>
+                <span class="arrow">›</span>
+            </div>
+            <div class="card">
+                <span>Neurology</span>
+                <span class="arrow">›</span>
+            </div>
+            <div class="card">
+                <span>Orthopedics</span>
+                <span class="arrow"> ›</span>
+            </div>
+            <div class="card">
+                <span>Pediatrics</span>
+                <span class="arrow"> ›</span>
+            </div>
+            <div class="card">
+                <span>Pediatrics</span>
+                <span class="arrow"> ›</span>
+            </div>
+        </div>
+        <div class="DeptTypes">
+        </div>
+    </div>
+
+    <!-- MediBot Widget Integration -->
+    <!-- Video Call Overlay -->
+    <div id="video-overlay" class="hidden">
+        <div class="video-container">
+            <h2>Live Consultation: Dr. Anuj</h2>
+            <div class="video-placeholder">
+                <i class="fa-solid fa-user-doctor"></i>
+            </div>
+            <button class="end-call-btn" id="end-call">End & Generate Prescription</button>
+        </div>
+    </div>
+
+    <!-- MediBot Toggle Button -->
+    <button id="medi-toggle-btn">
+        <svg class="robot-head" viewBox="0 0 100 100">
+            <rect x="20" y="30" width="60" height="45" rx="10" />
+            <rect x="10" y="45" width="10" height="20" rx="4" />
+            <rect x="80" y="45" width="10" height="20" rx="4" />
+            <rect x="46" y="15" width="8" height="15" rx="2" />
+            <circle cx="40" cy="48" r="5" fill="#4489f7" />
+            <circle cx="60" cy="48" r="5" fill="#4489f7" />
+            <circle cx="40" cy="65" r="2.5" fill="#4489f7" />
+            <circle cx="50" cy="65" r="2.5" fill="#4489f7" />
+            <circle cx="60" cy="65" r="2.5" fill="#4489f7" />
+        </svg>
+    </button>
+
+    <!-- MediBot Widget -->
+    <div id="medi-widget" class="hidden">
+        <div class="widget-header">
+            <span>MediBot System</span>
+            <i class="fa-solid fa-xmark" id="close-widget"></i>
+        </div>
+        <div class="main-layout">
+            <nav class="sidebar">
+                <div class="nav-item active" data-view="chat">
+                    <i class="fa-regular fa-comment-dots"></i> <span>Chat</span>
+                </div>
+                <div class="nav-item" data-view="consult">
+                    <i class="fa-solid fa-user-md"></i> <span>Consult</span>
+                </div>
+                <div class="nav-item" data-view="id-card">
+                    <i class="fa-solid fa-address-card"></i> <span>Health ID</span>
+                </div>
+                <div class="nav-item" data-view="chemist">
+                    <i class="fa-solid fa-pills"></i> <span>Chemist</span>
+                </div>
+                <div class="nav-item" data-view="settings">
+                    <i class="fa-solid fa-cog"></i> <span>Settings</span>
+                </div>
+            </nav>
+            <div class="content-area">
+                <div id="view-chat" class="view-section active">
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message bot-message">Hello! I'm your medical assistant. Start a call to get an ID.
+                        </div>
+                    </div>
+                </div>
+                <div id="view-consult" class="view-section">
+                    <h3>Doctor Consultation</h3>
+                    <div class="card-glass">
+                        <p><strong>Dr. Anuj</strong><br>Status: Online</p>
+                        <button class="action-btn" id="start-call">Start Video Call</button>
+                    </div>
+                </div>
+                <div id="view-id-card" class="view-section">
+                    <h3>Unique Health ID</h3>
+                    <div id="id-card-display" class="id-visual">
+                        <p>Complete a consultation to generate your unique ID.</p>
+                    </div>
+                </div>
+                <div id="view-chemist" class="view-section">
+                    <h3>Chemist Portal</h3>
+                    <div class="search-bar">
+                        <input type="text" id="search-id" placeholder="Enter Patient ID (e.g. MEDI-1234)">
+                        <button id="search-btn" class="action-btn">Verify Record</button>
+                    </div>
+                    <div id="chemist-result"></div>
+                </div>
+                <div id="view-settings" class="view-section">
+                    <h3>System Settings</h3>
+                    <input type="password" id="api-key" placeholder="DeepSeek/OpenRouter API Key">
+                    <button class="action-btn" id="save-settings">Save Key</button>
+                </div>
+            </div>
+        </div>
+        <div class="input-bar" id="chat-input-bar">
+            <button class="icon-btn"><i class="fa-solid fa-paperclip"></i></button>
+            <input type="text" id="user-input" placeholder="Ask anything...">
+            <button class="icon-btn" id="send-btn"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3><i class="fas fa-heartbeat"></i> MediConnect</h3>
+                <p>Revolutionizing healthcare through technology. Making quality medical care accessible to everyone.</p>
+                <div class="social-links">
+                    <a href="#"><i class="fab fa-facebook"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+                    <li><a href="#services"><i class="fas fa-chevron-right"></i> Services</a></li>
+                    <li><a href="#dashboard"><i class="fas fa-chevron-right"></i> Dashboard</a></li>
+                    <li><a href="#emergency"><i class="fas fa-chevron-right"></i> Emergency</a></li>
+                </ul>
+            </div>
+            
+            <div class="footer-section">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li><i class="fas fa-phone"></i> +91 9955578901</li>
+                    <li><i class="fas fa-envelope"></i> help@mediconnect.com</li>
+                    <li><i class="fas fa-map-marker-alt"></i> Mohali, India</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p>© 2024 MediConnect. All rights reserved. | <a href="#">Privacy Policy</a> | <a href="#">Terms of Service</a></p>
+            <p>Made with <i class="fas fa-heart" style="color: #e74c3c;"></i> for better healthcare</p>
+        </div>
+    </footer>
+    <script src="medi.js"></script>
+</body>
+
+</html>

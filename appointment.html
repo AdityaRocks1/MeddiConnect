@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Patient Appointment</title>
+
+<style>
+body{
+    font-family: "Segoe UI", Arial;
+    margin:0;
+    background:#f4f6f9;
+}
+
+header{
+    background:#0b5ed7;
+    color:white;
+    padding:15px;
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    margin:30px auto;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    margin-bottom:30px;
+}
+
+.card h2{
+    margin-bottom:15px;
+    color:#0b5ed7;
+}
+
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+button{
+    background:#0b5ed7;
+    color:white;
+    border:none;
+    padding:10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#084298;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td{
+    padding:10px;
+    border-bottom:1px solid #ddd;
+}
+
+th{
+    background:#0b5ed7;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<header>🏥 Patient Appointment System</header>
+
+<div class="container">
+
+<!-- FORM -->
+<div class="card">
+<h2>Book Appointment</h2>
+
+<form id="appointmentForm">
+  <input type="text" id="name" placeholder="Name" required>
+  <input type="email" id="email" placeholder="Email" required>
+  <input type="text" id="phone" placeholder="Phone" required>
+  <input type="date" id="date" required>
+  <input type="text" id="doctor" placeholder="Doctor Name" required>
+  <input type="text" id="user_email" placeholder="user_email" required>
+  <button type="submit">Book Appointment</button>
+</form>
+</div>
+<p id="userProfile"></p>
+<!-- TABLE -->
+<div class="card">
+<h2>Appointment List</h2>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Date</th>
+<th>Doctor</th>
+<th>user_email</th>
+</tr>
+</thead>
+
+<tbody id="appointmentTable"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+// LOAD DATA
+async function loadAppointments() {
+  const res = await fetch("http://localhost:3000/appointments");
+  const data = await res.json();
+
+  const table = document.getElementById("appointmentTable");
+  table.innerHTML = "";
+
+  data.forEach(item => {
+    table.innerHTML += `
+      <tr>
+        <td>${item.name}</td>
+        <td>${item.email}</td>
+        <td>${item.phone}</td>
+        <td>${item.date}</td>
+        <td>${item.doctor}</td>
+        <td>${item.user_email}</td>
+      </tr>
+    `;
+  });
+}
+
+// FORM SUBMIT
+document.getElementById("appointmentForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const data = {
+    name: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    phone: document.getElementById("phone").value,
+    date: document.getElementById("date").value,
+    doctor: document.getElementById("doctor").value,
+    user_email: document.getElementById("user_email").value
+  };
+
+  const res = await fetch("http://localhost:3000/appointment", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  });
+
+  const result = await res.json();
+  alert(result.message);
+
+  document.getElementById("appointmentForm").reset();
+  loadAppointments(); // refresh table
+});
+
+// LOAD ON PAGE START
+loadAppointments();
+async function showProfile(){
+    const { data } = await supabase.auth.getUser();
+
+    if(data.user){
+        document.getElementById("userProfile").innerText =
+            "👤 " + data.user.email;
+    }
+}
+
+showProfile();
+body: JSON.stringify({
+  name,
+  doctor,
+  date,
+  user_email: localStorage.getItem("userEmail")
+})
+fetch(`/appointments/${email}`)
+</script>
+
+</body>
+</html>

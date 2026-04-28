@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AI Medical Assistant | Frontend</title>
+  <!-- Google Fonts & Simple Icons (Font Awesome) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #e6f0fa 0%, #d4e2f0 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    /* Main app container */
+    .med-app {
+      max-width: 1300px;
+      width: 100%;
+      background: rgba(255,255,255,0.75);
+      backdrop-filter: blur(2px);
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 45px -12px rgba(0, 20, 40, 0.35);
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    /* Header area */
+    .app-header {
+      background: #ffffff;
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid rgba(66, 153, 225, 0.2);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      background: #1e6f9f;
+      width: 44px;
+      height: 44px;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      color: white;
+      box-shadow: 0 8px 14px -8px rgba(30,111,159,0.4);
+    }
+
+    .logo-text h1 {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      background: linear-gradient(135deg, #1a4972, #2b7a62);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .logo-text p {
+      font-size: 0.75rem;
+      color: #5b6e8c;
+      font-weight: 500;
+    }
+
+    .badge {
+      background: #eef2ff;
+      padding: 0.4rem 1rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1e6f9f;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge i {
+      font-size: 0.9rem;
+    }
+
+    /* Two column layout */
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    /* LEFT PANEL: Conversation & Input */
+    .chat-panel {
+      flex: 2;
+      min-width: 280px;
+      background: #ffffffcc;
+      backdrop-filter: blur(4px);
+      padding: 1.5rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      border-right: 1px solid rgba(0,0,0,0.05);
+    }
+
+    /* Welcome / context */
+    .welcome-card {
+      background: #eef7fe;
+      border-radius: 1.5rem;
+      padding: 1rem 1.4rem;
+      border-left: 5px solid #2c9c7c;
+    }
+
+    .welcome-card h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1c4e6e;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .welcome-card p {
+      font-size: 0.85rem;
+      color: #2c5a74;
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    /* Chat messages container */
+    .chat-messages {
+      flex: 1;
+      max-height: 460px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding-right: 6px;
+    }
+
+    .message {
+      display: flex;
+      gap: 12px;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .message-avatar {
+      width: 36px;
+      height: 36px;
+      background: #eef2fa;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .user-message .message-avatar {
+      background: #d9e6f5;
+      color: #1e6f9f;
+    }
+
+    .ai-message .message-avatar {
+      background: #dff3ef;
+      color: #2b7a62;
+    }
+
+    .message-bubble {
+      background: white;
+      padding: 0.8rem 1rem;
+      border-radius: 1.2rem;
+      border-top-left-radius: 0.4rem;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+      max-width: 85%;
+      font-size: 0.9rem;
+      line-height: 1.45;
+      color: #1e2f3e;
+    }
+
+    .user-message .message-bubble {
+      background: #e9f0fe;
+      border-top-left-radius: 1.2rem;
+      border-top-right-radius: 0.4rem;
+    }
+
+    .ai-message .message-bubble {
+      background: #ffffff;
+      border: 1px solid #e2edf2;
+    }
+
+    .message-time {
+      font-size: 0.65rem;
+      color: #8a9bb0;
+      margin-top: 4px;
+      margin-left: 48px;
+    }
+
+    /* Input area */
+    .input-container {
+      background: white;
+      border-radius: 2rem;
+      padding: 0.3rem 0.3rem 0.3rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid #cbdde9;
+    }
+
+    .input-container input {
+      flex: 1;
+      border: none;
+      padding: 0.9rem 0;
+      font-size: 0.9rem;
+      font-family: 'Inter', sans-serif;
+      background: transparent;
+      outline: none;
+    }
+
+    .input-container button {
+      background: #1e6f9f;
+      border: none;
+      color: white;
+      width: 44px;
+      height: 44px;
+      border-radius: 40px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-container button:hover {
+      background: #0f5a85;
+      transform: scale(0.96);
+    }
+
+    .input-container button:disabled {
+      background: #b0c4de;
+      cursor: not-allowed;
+    }
+
+    .disclaimer {
+      font-size: 0.7rem;
+      text-align: center;
+      color: #748aa8;
+      margin-top: 0.5rem;
+    }
+
+    /* RIGHT PANEL: Symptom Checker & Quick Actions */
+    .info-panel {
+      flex: 1.2;
+      min-width: 260px;
+      background: #f9fbfe;
+      padding: 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 1.6rem;
+      padding: 1.2rem 1.2rem;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02);
+      border: 1px solid #eef2f8;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      color: #1e4663;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-left: 3px solid #2c9c7c;
+      padding-left: 12px;
+    }
+
+    .symptom-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .sym-btn {
+      background: #f0f4fa;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #2c5f8a;
+      cursor: pointer;
+      transition: 0.1s linear;
+    }
+
+    .sym-btn:hover {
+      background: #e2ebf5;
+      transform: translateY(-1px);
+    }
+
+    .quick-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-btn {
+      background: #ffffff;
+      border: 1px solid #dce5ed;
+      border-radius: 60px;
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #1e5a76;
+      cursor: pointer;
+      transition: 0.1s;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .quick-btn i {
+      width: 24px;
+      color: #2b7a62;
+    }
+
+    .quick-btn:hover {
+      background: #ecf9f4;
+      border-color: #bdd9cf;
+    }
+
+    .pill-info {
+      background: #eef2fa;
+      border-radius: 1rem;
+      padding: 0.8rem;
+      margin-top: 0.8rem;
+      font-size: 0.75rem;
+      color: #2a577b;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    hr {
+      margin: 8px 0;
+      border-color: #e2e8f0;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Scrollbar */
+    .chat-messages::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-messages::-webkit-scrollbar-track {
+      background: #eef2f8;
+      border-radius: 10px;
+    }
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: #bcd0e0;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 780px) {
+      .dashboard {
+        flex-direction: column;
+      }
+      .chat-panel {
+        border-right: none;
+        border-bottom: 1px solid #e2edf2;
+      }
+      .message-bubble {
+        max-width: 95%;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="med-app">
+  <div class="app-header">
+    <div class="logo-area">
+      <div class="logo-icon"><i class="fas fa-robot"></i></div>
+      <div class="logo-text">
+        <h1>MediAssist AI</h1>
+        <p>intelligent medical companion</p>
+      </div>
+    </div>
+    <div class="badge">
+      <i class="fas fa-shield-alt"></i> <span>HIPAA-inspired • not for emergencies</span>
+    </div>
+  </div>
+  <div class="dashboard">
+    <!-- LEFT: chat interface -->
+    <div class="chat-panel">
+      <div class="welcome-card">
+        <h3><i class="fas fa-stethoscope"></i> How can I support your health today?</h3>
+        <p>Describe symptoms, ask about general wellness, or get initial suggestions. I'm an AI assistant — always consult a real doctor for diagnosis.</p>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <!-- dynamic messages injected -->
+        <div class="message ai-message">
+          <div class="message-avatar"><i class="fas fa-brain"></i></div>
+          <div class="message-bubble">
+            Hello! I'm your AI Medical Assistant. I can help you understand symptoms, provide general information, and suggest when to seek care. What's bothering you today?
+          </div>
+        </div>
+        <div class="message-time" style="margin-left: 48px;">Just now</div>
+      </div>
+      <div class="input-container">
+        <input type="text" id="userInput" placeholder="e.g., I have a persistent headache and fatigue..." autocomplete="off">
+        <button id="sendBtn"><i class="fas fa-paper-plane"></i></button>
+      </div>
+      <div class="disclaimer">
+        <i class="fas fa-info-circle"></i> Not a substitute for professional medical advice. In emergencies, call your local emergency number.
+      </div>
+    </div>
+
+    <!-- RIGHT: symptom quick picks + common queries -->
+    <div class="info-panel">
+      <div class="card">
+        <div class="card-title"><i class="fas fa-thermometer-half"></i> Common Symptoms</div>
+        <div class="symptom-buttons" id="symptomButtons">
+          <button class="sym-btn" data-symptom="Fever and chills">🤒 Fever & chills</button>
+          <button class="sym-btn" data-symptom="Persistent cough">😷 Cough</button>
+          <button class="sym-btn" data-symptom="Headache & eye strain">🤕 Headache</button>
+          <button class="sym-btn" data-symptom="Sore throat">🦷 Sore throat</button>
+          <button class="sym-btn" data-symptom="Fatigue & weakness">😴 Fatigue</button>
+          <button class="sym-btn" data-symptom="Stomach pain">🤢 Stomach pain</button>
+        </div>
+        <div class="pill-info">
+          <i class="fas fa-lightbulb"></i> Tap any symptom to describe it in the chat — I'll give you tailored insights.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fas fa-bolt"></i> Quick Actions</div>
+        <div class="quick-actions">
+          <button class="quick-btn" data-quick="Explain possible causes of sudden fatigue"><i class="fas fa-battery-quarter"></i> Sudden fatigue causes</button>
+          <button class="quick-btn" data-quick="What are common cold vs flu symptoms?"><i class="fas fa-virus"></i> Cold vs Flu symptoms</button>
+          <button class="quick-btn" data-quick="When should I see a doctor for a fever?"><i class="fas fa-ambulance"></i> Fever: when to seek care</button>
+          <button class="quick-btn" data-quick="Tips for managing mild dehydration"><i class="fas fa-tint"></i> Dehydration tips</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="fas fa-chart-line"></i> AI Disclaimer</div>
+        <div style="font-size: 0.75rem; color: #4a627a; line-height: 1.4;">
+          This assistant uses simulated clinical intelligence. Responses are generated based on general medical knowledge. Always verify with a qualified healthcare provider.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- DOM Elements ----------
+  const chatContainer = document.getElementById('chatMessages');
+  const userInput = document.getElementById('userInput');
+  const sendButton = document.getElementById('sendBtn');
+  const symptomBtns = document.querySelectorAll('.sym-btn');
+  const quickBtns = document.querySelectorAll('.quick-btn');
+
+  // Helper: format current time (HH:MM)
+  function getFormattedTime() {
+    const now = new Date();
+    return now.toLocaleTimeString([], { hour: '2-digit', minute:'2-digit' });
+  }
+
+  // Function to add a message to the chat (type: 'user' or 'ai')
+  function addMessage(content, type) {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${type === 'user' ? 'user-message' : 'ai-message'}`;
+    
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    if (type === 'user') {
+      avatar.innerHTML = '<i class="fas fa-user-md"></i>';
+    } else {
+      avatar.innerHTML = '<i class="fas fa-microchip"></i>';
+    }
+    
+    const bubble = document.createElement('div');
+    bubble.className = 'message-bubble';
+    bubble.innerText = content;
+    
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(bubble);
+    
+    const timeDiv = document.createElement('div');
+    timeDiv.className = 'message-time';
+    timeDiv.innerText = getFormattedTime();
+    
+    chatContainer.appendChild(messageDiv);
+    chatContainer.appendChild(timeDiv);
+    
+    // Scroll to bottom
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
+  // Show typing / thinking indicator
+  function showTypingIndicator() {
+    const typingDiv = document.createElement('div');
+    typingDiv.id = 'typingIndicator';
+    typingDiv.className = 'message ai-message';
+    typingDiv.style.opacity = '0.7';
+    typingDiv.innerHTML = `
+      <div class="message-avatar"><i class="fas fa-microchip"></i></div>
+      <div class="message-bubble"><i class="fas fa-ellipsis-h"></i> Analyzing...</div>
+    `;
+    chatContainer.appendChild(typingDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
+  function removeTypingIndicator() {
+    const indicator = document.getElementById('typingIndicator');
+    if (indicator) indicator.remove();
+  }
+
+  // Simulate AI response logic: medical assistant intelligence
+  // Returns a helpful, cautious medical response based on user input.
+  function generateMedicalResponse(userMessage) {
+    const msg = userMessage.toLowerCase().trim();
+    
+    // Fever & chills
+    if (msg.includes('fever') || msg.includes('chills') || (msg.includes('temperature') && msg.includes('high'))) {
+      return "A fever often indicates your body is fighting an infection. For adults, if fever exceeds 103°F (39.4°C), lasts more than 3 days, or is accompanied by stiff neck, severe headache, or confusion, seek medical attention. Stay hydrated and rest. I recommend monitoring with a thermometer.";
+    }
+    // Headache
+    if (msg.includes('headache') || (msg.includes('head') && msg.includes('pain'))) {
+      return "Headaches can stem from tension, dehydration, eye strain, or migraines. Try resting in a dark room, drinking water, and using a cold compress. If you have sudden 'thunderclap' headache, neurological symptoms, or headache after head injury, please see a doctor urgently.";
+    }
+    // Cough / sore throat
+    if (msg.includes('cough') || msg.includes('sore throat')) {
+      return "Persistent cough and sore throat may be due to viral infections (cold, flu, COVID-19). Gargle with warm salt water, use honey in tea, and stay hydrated. If breathing becomes difficult, high fever persists, or symptoms last >10 days, consult a healthcare provider.";
+    }
+    // Fatigue
+    if (msg.includes('fatigue') || msg.includes('tired') || msg.includes('exhausted')) {
+      return "Fatigue can result from poor sleep, stress, anemia, thyroid issues, or chronic conditions. Ensure you're getting 7-9 hours of sleep, balanced nutrition, and manage stress. If fatigue is unexplained, severe, or accompanied by weight loss, see a doctor for evaluation.";
+    }
+    // Stomach pain / abdominal
+    if (msg.includes('stomach') || msg.includes('abdominal') || msg.includes('belly') || msg.includes('nausea')) {
+      return "Stomach discomfort may be due to indigestion, food intolerance, or viral gastroenteritis. Sip clear fluids, eat bland foods (BRAT diet). Seek immediate care if pain is severe, localized to lower right (appendix risk), or you have persistent vomiting, blood in stool, or high fever.";
+    }
+    // cold vs flu
+    if (msg.includes('cold vs flu') || (msg.includes('flu') && msg.includes('cold'))) {
+      return "🦠 Cold symptoms: runny nose, sneezing, mild cough. Flu: abrupt high fever, body aches, extreme fatigue, dry cough. Flu can lead to complications. Antiviral meds may help early; rest and hydration are essential. Consider flu test if high-risk.";
+    }
+    // dehydration
+    if (msg.includes('dehydration') || msg.includes('fluid') || msg.includes('thirst')) {
+      return "Signs of dehydration: dark urine, dry mouth, dizziness, fatigue. Rehydrate with water or oral rehydration solutions. Avoid caffeine. If you can't keep fluids down, feel confused, or have very low urine output, seek medical help immediately.";
+    }
+    // when to see doctor for fever
+    if (msg.includes('when to see a doctor for a fever') || (msg.includes('fever') && msg.includes('doctor'))) {
+      return "📋 Adults: seek care if fever >103°F (39.4°C), persists >3 days, or if you have severe headache, chest pain, breathing trouble, or rash. For infants under 3 months with any fever, immediate evaluation is crucial.";
+    }
+    // Chest / breathing
+    if (msg.includes('chest') || msg.includes('breathing') || msg.includes('shortness')) {
+      return "⚠️ Chest discomfort or breathing difficulty could indicate serious conditions (heart, lungs). If you have crushing chest pain, shortness of breath, or pain radiating to arm/jaw, call emergency services. For mild symptoms, still consult a physician promptly.";
+    }
+    // General / default
+    return "Thank you for sharing. Based on your description, general self-care includes rest, hydration, and monitoring symptoms. However, I'm an AI — clinical decisions require a doctor. If symptoms worsen, persist, or you have concerns, please reach out to a healthcare professional. Can you provide more details?";
+  }
+
+  // Core function to process user message and return AI reply
+  async function processUserMessage(messageText) {
+    if (!messageText.trim()) return;
+    
+    // Add user message to UI
+    addMessage(messageText, 'user');
+    userInput.value = '';
+    
+    // Show typing indicator
+    showTypingIndicator();
+    
+    // Simulate network/thinking delay (realistic)
+    await new Promise(resolve => setTimeout(resolve, 600 + Math.random() * 400));
+    
+    // Generate AI response based on context
+    const aiReply = generateMedicalResponse(messageText);
+    
+    removeTypingIndicator();
+    addMessage(aiReply, 'ai');
+  }
+  
+  // Handler for send button and input enter
+  function handleSend() {
+    const text = userInput.value.trim();
+    if (text === "") return;
+    processUserMessage(text);
+  }
+  
+  // Event listeners
+  sendButton.addEventListener('click', handleSend);
+  userInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleSend();
+    }
+  });
+  
+  // Symptom button click: populate input with symptom detail and auto-send
+  symptomBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const symptom = btn.getAttribute('data-symptom');
+      let promptMsg = `I'm experiencing ${symptom.toLowerCase()}. Can you give me advice?`;
+      // custom enhancement for better conversation
+      if (symptom === "Fever and chills") promptMsg = "I have a fever with chills. What should I do?";
+      if (symptom === "Persistent cough") promptMsg = "I've had a persistent cough for a few days. Any recommendations?";
+      if (symptom === "Headache & eye strain") promptMsg = "I have a headache and eye strain. Could this be related to screen time?";
+      if (symptom === "Sore throat") promptMsg = "I have a sore throat that hurts when swallowing.";
+      if (symptom === "Fatigue & weakness") promptMsg = "I feel extremely fatigued and weak, even after sleeping well.";
+      if (symptom === "Stomach pain") promptMsg = "I have stomach pain and some nausea. What could help?";
+      
+      userInput.value = promptMsg;
+      handleSend();
+    });
+  });
+  
+  // Quick action buttons: predefined medical queries
+  quickBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const quickText = btn.getAttribute('data-quick');
+      userInput.value = quickText;
+      handleSend();
+    });
+  });
+  
+  // Additional safeguard: Prevent XSS / script injections (innerText automatically escapes)
+  // Add a small welcome effect: optionally check initial scroll
+  window.addEventListener('load', () => {
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    // optional demo: focus input
+    userInput.focus();
+  });
+  
+  // Simulate context-aware fallback for messages like "I have chest pain" - we already handle.
+  // Extend some complex patterns: detect dehydration already ok.
+  // Enhance to answer "medication?" but general.
+  // Keep professional tone.
+</script>
+</body>
+</html>

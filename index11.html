@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeaveFlow · interactive clickable dashboard</title>
+    <!-- Font Awesome 6 (free icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #eef3f8;
+            display: flex;
+            justify-content: center;
+            padding: 2rem 1.2rem;
+            color: #172b4a;
+        }
+        .dashboard {
+            max-width: 1400px;
+            width: 100%;
+        }
+        /* top bar */
+        .top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.8rem;
+        }
+        .logo-area h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            background: linear-gradient(148deg, #0f3b5e, #1e5b88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+            cursor: pointer;
+        }
+        .badge {
+            background: #d9eafb;
+            color: #0f3b5e;
+            padding: 0.3rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #b6d3f0;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .badge:hover { background: #c5ddf7; }
+        .date-indicator {
+            background: white;
+            padding: 0.5rem 1.8rem;
+            border-radius: 40px;
+            box-shadow: 0 4px 10px rgba(0,32,64,0.04);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border: 1px solid #d3e1f0;
+            cursor: pointer;
+        }
+        .date-indicator:hover { background: #f5faff; }
+
+        /* feature grid (key features) — fully clickable tiles */
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 30px;
+            padding: 1.4rem 0.6rem;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0, 32, 64, 0.04);
+            border: 1px solid #d4e3f5;
+            transition: all 0.15s;
+            cursor: pointer;
+        }
+        .feature-card:hover {
+            background: #f0f7ff;
+            border-color: #7dabda;
+            transform: scale(1.02);
+            box-shadow: 0 15px 20px -8px rgba(0,70,120,0.2);
+        }
+        .feature-card i {
+            font-size: 2.2rem;
+            background: #e2edff;
+            padding: 0.8rem;
+            border-radius: 50%;
+            color: #1f5090;
+            margin-bottom: 0.5rem;
+            pointer-events: none;
+        }
+        .feature-card span {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #0f3b5e;
+            pointer-events: none;
+        }
+
+        /* main split */
+        .row-split {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        .left-panel { flex: 2; min-width: 300px; }
+        .right-panel { flex: 1.2; min-width: 280px; display: flex; flex-direction: column; gap: 1.8rem; }
+
+        /* card style */
+        .card {
+            background: white;
+            border-radius: 36px;
+            padding: 1.6rem 1.5rem;
+            box-shadow: 0 18px 30px -12px rgba(9, 40, 66, 0.12);
+            border: 1px solid #deecfa;
+            margin-bottom: 1.8rem;
+            transition: box-shadow 0.15s;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.3rem;
+            cursor: pointer;
+        }
+        .card-header h3 {
+            font-size: 1.35rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #10355c;
+        }
+        .card-header h3 i { color: #2b6ca3; }
+        .chip-action {
+            background: #ecf3fd;
+            border-radius: 30px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #1a4e81;
+            border: 1px solid #bdd3f1;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .chip-action:hover { background: #dae9fe; }
+
+        /* forms (clickable) */
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            border: 1.8px solid #dae5f2;
+            border-radius: 28px;
+            font-size: 0.95rem;
+            background: #f9fcff;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        .form-control:hover { border-color: #8bb4dc; background: white; }
+        .form-control:focus { outline: none; border-color: #1967a5; background: white; }
+        .btn-primary, .btn-outline {
+            border-radius: 40px;
+            padding: 0.8rem 1.6rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+            border: none;
+            font-size: 0.95rem;
+        }
+        .btn-primary {
+            background: #1b4f83;
+            color: white;
+            box-shadow: 0 5px 10px rgba(21,72,120,0.2);
+        }
+        .btn-primary:hover { background: #256aa5; transform: scale(1.02); }
+        .btn-outline {
+            background: white;
+            border: 1.8px solid #bed7f2;
+            color: #1a4e78;
+        }
+        .btn-outline:hover { background: #ecf5ff; border-color: #7aa9da; }
+
+        /* workload items */
+        .workload-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1.2rem;
+            cursor: pointer;
+            padding: 0.3rem 0.5rem;
+            border-radius: 18px;
+        }
+        .workload-item:hover { background: #e9f1fb; }
+        .member-avatar {
+            width: 38px; height: 38px;
+            background: #dbeafe;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: #12416b;
+            pointer-events: none;
+        }
+        .progress-bg {
+            height: 10px; background: #e3edf9; border-radius: 20px; width: 100%; overflow: hidden;
+        }
+        .progress-fill { height: 10px; background: linear-gradient(90deg, #2b7abf, #135188); width: 0%; }
+
+        /* calendar cells clickable */
+        .cal-row {
+            display: grid;
+            grid-template-columns: repeat(5,1fr);
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .cal-cell {
+            background: #f4faff;
+            border-radius: 16px;
+            padding: 10px 0;
+            text-align: center;
+            font-weight: 500;
+            border: 1px solid #cbddf3;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .cal-cell:hover { background: #e1effb; border-color: #77a9da; }
+        .cal-cell.away { background: #fde7dd; border-color: #efb89b; }
+        .cal-cell.partial { background: #fff2d7; border-color: #f5cf9b; }
+
+        .rule-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.8rem 0;
+            border-bottom: 1px dashed #c2d7ef;
+            cursor: pointer;
+        }
+        .rule-item:hover { background: #f0f7fd; border-radius: 30px; padding-left: 0.8rem; padding-right: 0.8rem; }
+
+        .notif-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.7rem 0.5rem;
+            border-bottom: 1px solid #e2eefa;
+            cursor: pointer;
+            border-radius: 16px;
+        }
+        .notif-item:hover { background: #ecf3fe; }
+
+        .metric {
+            background: #ecf4fe;
+            border-radius: 30px;
+            padding: 1rem 1.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+        .metric:hover { background: #daeafe; }
+
+        .bottom-history {
+            background: white;
+            border-radius: 40px;
+            padding: 1.2rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #cfdff0;
+            margin-top: 1.2rem;
+            cursor: pointer;
+        }
+        .bottom-history:hover { background: #f8fdff; }
+
+        /* interactive demo feedback */
+        .toast-message {
+            position: fixed;
+            bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            background: #0f2b44;
+            color: white;
+            padding: 0.8rem 2rem;
+            border-radius: 60px;
+            font-weight: 500;
+            box-shadow: 0 12px 24px rgba(0,20,50,0.3);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 9999;
+            transition: opacity 0.2s;
+            border: 1px solid #4f8fcb;
+        }
+        .toast-message i { color: #93cf8b; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <!-- clickable top bar -->
+        <div class="top-bar">
+            <div class="logo-area" onclick="showToast('🏠 Welcome back to LeaveFlow')">
+                <h1><i class="fas fa-cloud-sun" style="background:none; color:#1c5d95;"></i> LeaveFlow</h1>
+                <div class="badge"><i class="fas fa-robot"></i> intelligent leave + workload</div>
+            </div>
+            <div class="date-indicator" onclick="showToast('📅 Sprint calendar: week 20 · deadline May 25')">
+                <i class="far fa-calendar-alt"></i> Tue, May 13 – sprint Q2
+            </div>
+        </div>
+
+        <!-- KEY FEATURES grid (all clickable) -->
+        <div class="feature-grid">
+            <div class="feature-card" onclick="showToast('📋 Leave request portal — start new request')"><i class="fas fa-file-signature"></i><span>Leave request portal</span></div>
+            <div class="feature-card" onclick="showToast('📊 Workload analyzer — team capacity & rebalancing')"><i class="fas fa-chart-line"></i><span>Workload analyzer</span></div>
+            <div class="feature-card" onclick="showToast('📆 Team calendar — view all leaves & availability')"><i class="fas fa-calendar-alt"></i><span>Team calendar</span></div>
+            <div class="feature-card" onclick="showToast('⚙️ Auto-approval engine — rules & logic')"><i class="fas fa-check-double"></i><span>Auto-approval engine</span></div>
+            <div class="feature-card" onclick="showToast('📈 Manager dashboard — pending approvals & metrics')"><i class="fas fa-tachometer-alt"></i><span>Manager dashboard</span></div>
+            <div class="feature-card" onclick="showToast('📉 Impact visualization — deadline vs leave impact')"><i class="fas fa-chart-pie"></i><span>Impact visualization</span></div>
+        </div>
+
+        <!-- MAIN ROW: everything is clickable -->
+        <div class="row-split">
+            <!-- LEFT PANEL (manager dashboard, request portal, impact vis, history) -->
+            <div class="left-panel">
+                <!-- MANAGER DASHBOARD (full card clickable via header, but separate elements also clickable) -->
+                <div class="card">
+                    <div class="card-header" onclick="showToast('👔 Manager dashboard — overview & actions')">
+                        <h3><i class="fas fa-user-tie"></i> Manager dashboard</h3>
+                        <span class="chip-action"><i class="far fa-bell"></i> 3 pending</span>
+                    </div>
+                    <div class="manager-metrics" style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom:1rem;">
+                        <div class="metric" onclick="showToast('📊 Team capacity at 83% · 2 overallocated')"><h4>team capacity</h4><span class="number" style="font-size:2rem; font-weight:700;">83%</span></div>
+                        <div class="metric" onclick="showToast('📬 4 pending leave requests, 2 need review')"><h4>pending req</h4><span class="number" style="font-size:2rem;">4</span></div>
+                        <div class="metric" onclick="showToast('⚠️ 2 deadline conflicts: project milestones')"><h4>deadline clash</h4><span class="number">2</span></div>
+                    </div>
+                    <!-- auto-approval summary clickable -->
+                    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:1rem;">
+                        <span class="chip-action" onclick="showToast('✅ Auto‑approved today: 3 (Taylor, Sam, Pat)')"><i class="fas fa-check-circle"></i> auto‑approved today: 3</span>
+                        <span class="chip-action" onclick="showToast('⏳ 1 manual review: Maya Cruz (deadline overlap)')"><i class="fas fa-clock"></i> manual review: 1</span>
+                    </div>
+                    <!-- Impact visualization inside manager -->
+                    <div style="margin-top:0.5rem;" onclick="showToast('📊 Impact: release 2.3 (55% load), sprint12 (72% load)')">
+                        <span style="font-weight:600;"><i class="fas fa-chart-pie"></i> Impact visualization</span>
+                        <div class="impact-vis" style="display:flex; align-items:center; gap:1rem; margin:1rem 0;">
+                            <span style="font-size:0.9rem;">release 2.3</span>
+                            <div class="impact-bar" style="flex:1; height:36px; background:#deeaf5; border-radius:30px; overflow:hidden;"><div class="impact-fill" style="height:100%; width:55%; background:#f09b48; border-radius:30px;"></div></div>
+                            <span>55%</span>
+                        </div>
+                        <div class="impact-vis" style="display:flex; align-items:center; gap:1rem;">
+                            <span style="font-size:0.9rem;">sprint 12</span>
+                            <div class="impact-bar" style="flex:1; height:36px; background:#deeaf5; border-radius:30px; overflow:hidden;"><div class="impact-fill blue" style="height:100%; width:72%; background:#3680c0;"></div></div>
+                            <span>72%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LEAVE REQUEST PORTAL card (each field and button clickable) -->
+                <div class="card">
+                    <div class="card-header" onclick="showToast('📝 Leave request portal — fill details')">
+                        <h3><i class="fas fa-door-open"></i> Leave request portal</h3>
+                        <span class="chip-action"><i class="fas fa-pen"></i> new request</span>
+                    </div>
+                    <div class="request-form">
+                        <div class="form-row" style="display:flex; gap:1rem; flex-wrap:wrap;">
+                            <div class="form-group" style="flex:1;" onclick="showToast('👤 Employee: Pat Jordan (you)')">
+                                <label>employee</label>
+                                <input class="form-control" type="text" value="Pat Jordan (you)" readonly>
+                            </div>
+                            <div class="form-group" style="flex:1;" onclick="showToast('📋 Leave type: Annual (click to change)')">
+                                <label>leave type</label>
+                                <select class="form-control" onclick="showToast('📅 Choose leave type')">
+                                    <option>Annual</option>
+                                    <option>Sick</option>
+                                    <option>Unpaid</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row" style="display:flex; gap:1rem;">
+                            <div class="form-group" style="flex:1;" onclick="showToast('📅 From: May 20, 2025')">
+                                <label>from</label>
+                                <input class="form-control" type="date" value="2025-05-20">
+                            </div>
+                            <div class="form-group" style="flex:1;" onclick="showToast('📅 To: May 22, 2025')">
+                                <label>to</label>
+                                <input class="form-control" type="date" value="2025-05-22">
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:10px;">
+                            <span class="btn-primary" onclick="showToast('✅ Request submitted! (simulated) pending approval check')"><i class="fas fa-paper-plane"></i> submit request</span>
+                            <span class="btn-outline" onclick="showToast('🔍 Checking deadlines ... May 21 is milestone (UI freeze) partial conflict')"><i class="fas fa-redo-alt"></i> check deadlines</span>
+                        </div>
+                        <!-- validation hint clickable -->
+                        <div style="background:#f1f9ff; border-radius:30px; padding:0.5rem 1.2rem; margin-top:0.7rem; cursor:pointer;" onclick="showToast('⚠️ Conflict: UI freeze on May 21. Consider shifting.')">
+                            <i class="fas fa-exclamation-triangle" style="color:#c35f1f;"></i> Validate: May 21 is milestone — partial conflict
+                        </div>
+                    </div>
+                </div>
+
+                <!-- leave history + extra (clickable) -->
+                <div style="background: white; border-radius: 32px; padding: 1.2rem 1.8rem; border:1px solid #d3e3f5; cursor:pointer;" onclick="showToast('📜 Leave history: 3 entries shown')">
+                    <span><i class="fas fa-history"></i> <strong>Leave history</strong> (last 3)</span>
+                    <div style="display:flex; gap:20px; margin-top:10px; flex-wrap:wrap;">
+                        <span class="history-line" style="background:#e3f1e3; padding:0.3rem 1.2rem; border-radius:40px;" onclick="showToast('✅ 2–5 May (approved)')"><i class="fas fa-check-circle" style="color:#298048;"></i> 2–5 May (approved)</span>
+                        <span class="history-line" style="background:#fff1d6; padding:0.3rem 1.2rem; border-radius:40px;" onclick="showToast('⏳ 12–13 May (pending)')"><i class="fas fa-clock" style="color:#c98f2d;"></i> 12–13 May (pending)</span>
+                        <span class="history-line" style="background:#ffe1e1; padding:0.3rem 1.2rem; border-radius:40px;" onclick="showToast('❌ 28 Apr (declined)')"><i class="fas fa-times-circle" style="color:#b33;"></i> 28 Apr (declined)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL (workload analyzer, team calendar, auto-approval, notifications) -->
+            <div class="right-panel">
+                <!-- Workload analyzer card -->
+                <div class="card">
+                    <div class="card-header" onclick="showToast('📊 Workload analyzer — per member')">
+                        <h3><i class="fas fa-chart-line"></i> Workload analyzer</h3>
+                        <i class="fas fa-sliders-h" style="color:#335e88; cursor:pointer;" onclick="showToast('⚙️ Adjust workload balance')"></i>
+                    </div>
+                    <div class="workload-list">
+                        <div class="workload-item" onclick="showToast('👤 Alex Jin: 5/8 tasks (62%) · moderate')">
+                            <div class="member-avatar">AJ</div>
+                            <div class="member-info"><div class="member-name">Alex Jin <small>5/8 tasks</small></div><div class="progress-bg"><div class="progress-fill" style="width:62%"></div></div></div>
+                        </div>
+                        <div class="workload-item" onclick="showToast('👤 Maya Cruz: 7/8 tasks (87%) · overallocated')">
+                            <div class="member-avatar">MC</div>
+                            <div class="member-info"><div class="member-name">Maya Cruz <small>7/8 tasks</small></div><div class="progress-bg"><div class="progress-fill" style="width:87%"></div></div></div>
+                        </div>
+                        <div class="workload-item" onclick="showToast('👤 Taylor P.: 3/8 tasks (37%) · available')">
+                            <div class="member-avatar">TP</div>
+                            <div class="member-info"><div class="member-name">Taylor P. <small>3/8 tasks</small></div><div class="progress-bg"><div class="progress-fill" style="width:37%"></div></div></div>
+                        </div>
+                        <div class="workload-item" onclick="showToast('👤 Jamie Wu: 6/8 tasks (72%) · near limit')">
+                            <div class="member-avatar">JW</div>
+                            <div class="member-info"><div class="member-name">Jamie Wu <small>6/8 tasks</small></div><div class="progress-bg"><div class="progress-fill" style="width:72%"></div></div></div>
+                        </div>
+                    </div>
+                    <div style="cursor:pointer;" onclick="showToast('⚖️ Rebalancing suggestion: move 1 task from Maya to Taylor')"><i class="fas fa-balance-scale"></i> rebalancing suggested: 2 overallocated</div>
+                </div>
+
+                <!-- Team calendar (clickable days) -->
+                <div class="card">
+                    <div class="card-header" onclick="showToast('📆 Team calendar — week of May 19')">
+                        <h3><i class="fas fa-calendar-alt"></i> Team calendar</h3>
+                        <span class="chip-action">week of May 19</span>
+                    </div>
+                    <div class="team-calendar-mini">
+                        <div class="cal-days" style="display:grid; grid-template-columns:repeat(5,1fr); text-align:center; font-weight:600;"> <span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span> </div>
+                        <div class="cal-row">
+                            <div class="cal-cell" onclick="showToast('📌 May 19: Sam, Jamie working')">19</div>
+                            <div class="cal-cell away" onclick="showToast('🏖️ May 20: Alex on leave')">20 <i class="fas fa-umbrella-beach"></i></div>
+                            <div class="cal-cell away" onclick="showToast('🏖️ May 21: Alex & Sam away')">21 <i class="fas fa-umbrella-beach"></i></div>
+                            <div class="cal-cell partial" onclick="showToast('⏳ May 22: Jamie half day')">22 ⏳</div>
+                            <div class="cal-cell" onclick="showToast('📌 May 23: all available')">23</div>
+                        </div>
+                        <div class="cal-row" style="font-size:0.7rem;">
+                            <div class="cal-cell" onclick="showToast('👤 Sam')">Sam</div>
+                            <div class="cal-cell away" onclick="showToast('👤 Alex OOO')">Alex</div>
+                            <div class="cal-cell away" onclick="showToast('👤 Alex, Sam')">Alex/Sam</div>
+                            <div class="cal-cell" onclick="showToast('👤 Jamie (half)')">Jamie</div>
+                            <div class="cal-cell" onclick="showToast('👤 --')">—</div>
+                        </div>
+                    </div>
+                    <div style="margin-top:0.5rem;"><span class="chip-action" onclick="showToast('➕ Add team leave or event')"><i class="fas fa-plus"></i> add entry</span></div>
+                </div>
+
+                <!-- Auto-approval engine card (rules clickable) -->
+                <div class="card">
+                    <div class="card-header" onclick="showToast('⚙️ Auto-approval engine rules · active')">
+                        <h3><i class="fas fa-microchip"></i> Auto-approval engine</h3>
+                        <span class="rule-badge" style="background:#ebf7eb; padding:0.3rem 1.2rem; border-radius:40px;" onclick="showToast('✅ Engine active · 4 rules')"><i class="fas fa-bolt"></i> active</span>
+                    </div>
+                    <div class="rule-engine">
+                        <div class="rule-item" onclick="showToast('📋 Rule: available balance > 5 days — auto approve')"><span>✅ available balance > 5d</span> <span class="chip-action">auto</span></div>
+                        <div class="rule-item" onclick="showToast('📋 Rule: no deadline within 3 days')"><span>📅 no deadline within 3d</span> <span class="chip-action">rule #2</span></div>
+                        <div class="rule-item" onclick="showToast('📋 Rule: team under 75% load')"><span>👥 team under 75% load</span> <span class="chip-action">auto</span></div>
+                        <div class="rule-item" onclick="showToast('📋 Rule: max 2 concurrent leaves')"><span>⚙️ max 2 concurrent leaves</span> <span class="chip-action">engine</span></div>
+                    </div>
+                    <div style="margin-top:12px; background:#f0f7ff; border-radius: 30px; padding:0.6rem 1.2rem; cursor:pointer;" onclick="showToast('⏲️ last auto‑approval: D. Lee at 09:42')"><i class="fas fa-bell"></i> last auto‑approval: 10 min ago (D. Lee)</div>
+                </div>
+
+                <!-- Approval notifications (clickable) -->
+                <div style="background: white; border-radius: 28px; padding: 1rem 1.5rem; border: 1px solid #d9e6f5; cursor:pointer;" onclick="showToast('🔔 Notifications: 2 unread')">
+                    <span><i class="fas fa-envelope-open-text"></i> <strong>Approval notifications</strong></span>
+                    <div class="notification-list">
+                        <div class="notif-item" onclick="showToast('✅ S. Chen: leave 19-21 approved (auto)')"><i class="fas fa-check-circle" style="color:#1f8b4c;"></i> S. Chen: leave 19-21 approved (auto)</div>
+                        <div class="notif-item" onclick="showToast('⏳ M. Cruz: pending (deadline check)')"><i class="fas fa-clock" style="color:#cb8b2c;"></i> M. Cruz: pending (deadline check)</div>
+                        <div class="notif-item" onclick="showToast('✅ P. Jordan: May 12 approved')"><i class="fas fa-check-circle" style="color:#1f8b4c;"></i> P. Jordan: May 12 approved</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- bottom bar with history, privacy, realtime (clickable) -->
+        <div class="bottom-history" onclick="showToast('📋 leave audit: 12 records · encrypted · realtime sync')">
+            <div style="display:flex; gap:2rem; flex-wrap:wrap;">
+                <span><i class="fas fa-database"></i> leave history: 12 records (Apr–May)</span>
+                <span><i class="fas fa-shield-alt"></i> data privacy · encrypted</span>
+                <span><i class="fas fa-sync-alt"></i> real-time updates</span>
+            </div>
+            <div><span class="badge" style="background:#e0effb;">system reliability 99.9%</span></div>
+        </div>
+        <!-- low downtime hint clickable -->
+        <div style="margin-top:1rem; text-align:right; font-size:0.9rem; color:#2d537b; cursor:pointer;" onclick="showToast('⚡ high accuracy · low downtime · peak ready')">
+            <i class="fas fa-check-circle"></i> high accuracy · low downtime · peak request handling active
+        </div>
+    </div>
+
+    <!-- toast for click feedback -->
+    <div id="toast" class="toast-message hidden"><i class="fas fa-info-circle"></i> <span id="toast-text">sample</span></div>
+
+    <script>
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            const span = document.getElementById('toast-text');
+            span.innerText = text;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2000);
+        }
+        // also close if clicked
+        document.getElementById('toast').addEventListener('click', function() {
+            this.classList.add('hidden');
+        });
+
+        // extra clicks: any form element we prevent default but keep toast.
+        // Also avoid actual form submission.
+        document.querySelectorAll('select, input, button, .btn-primary, .btn-outline').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                // but we already have onclick toasting, just stop propagation to avoid double?
+                // it's fine
+            });
+        });
+    </script>
+</body>
+</html>

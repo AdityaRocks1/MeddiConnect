@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Pharmacy</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f4f6f9;
+}
+
+/* HEADER */
+header{
+    background:#0b5ed7;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+
+/* CONTAINER */
+.container{
+    width:90%;
+    max-width:1000px;
+    margin:20px auto;
+}
+
+/* SEARCH */
+input{
+    width:100%;
+    padding:10px;
+    margin-bottom:20px;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+/* PRODUCTS */
+.products{
+    display:flex;
+    flex-wrap:wrap;
+    gap:20px;
+}
+
+.card{
+    background:white;
+    padding:15px;
+    border-radius:10px;
+    width:220px;
+    box-shadow:0 5px 10px rgba(0,0,0,0.1);
+    text-align:center;
+}
+
+.card h3{
+    margin:10px 0;
+}
+
+button{
+    padding:8px;
+    background:#0b5ed7;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+/* CART */
+.cart{
+    margin-top:30px;
+    background:white;
+    padding:15px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>💊 Digital Pharmacy</header>
+
+<div class="container">
+
+<!-- SEARCH -->
+<input type="text" id="search" placeholder="Search medicine..." onkeyup="searchMedicine()">
+
+<!-- PRODUCTS -->
+<div class="products" id="productList"></div>
+
+<!-- CART -->
+<div class="cart">
+    <h3>🛒 Cart</h3>
+    <ul id="cartItems"></ul>
+    <p><strong>Total: ₹ <span id="total">0</span></strong></p>
+</div>
+
+</div>
+
+<script>
+
+const medicines = [
+  { name: "Paracetamol", price: 50 },
+  { name: "Aspirin", price: 80 },
+  { name: "Crocin", price: 60 },
+  { name: "Vitamin C", price: 120 }
+];
+
+let cart = [];
+
+// LOAD PRODUCTS
+function loadProducts(list = medicines){
+    const container = document.getElementById("productList");
+    container.innerHTML = "";
+
+    list.forEach((med, index)=>{
+        container.innerHTML += `
+        <div class="card">
+            <h3>${med.name}</h3>
+            <p>₹ ${med.price}</p>
+            <button onclick="addToCart(${index})">Add to Cart</button>
+        </div>`;
+    });
+}
+
+// ADD TO CART
+function addToCart(index){
+    cart.push(medicines[index]);
+    updateCart();
+}
+
+// UPDATE CART
+function updateCart(){
+    const list = document.getElementById("cartItems");
+    list.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach(item=>{
+        list.innerHTML += `<li>${item.name} - ₹ ${item.price}</li>`;
+        total += item.price;
+    });
+
+    document.getElementById("total").innerText = total;
+}
+
+// SEARCH
+function searchMedicine(){
+    const value = document.getElementById("search").value.toLowerCase();
+
+    const filtered = medicines.filter(m =>
+        m.name.toLowerCase().includes(value)
+    );
+
+    loadProducts(filtered);
+}
+
+// INIT
+loadProducts();
+
+</script>
+
+</body>
+</html>

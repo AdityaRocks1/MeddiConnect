@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>Find a Doctor - Online Healthcare System</title>
+  <!-- Google Fonts & Simple Icons (Font Awesome) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #f0f5f9;   /* soft clinical background */
+      font-family: 'Inter', sans-serif;
+      padding: 32px 24px;
+      color: #1a2c3e;
+    }
+
+    /* main container */
+    .healthcare-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* header / search area */
+    .search-header {
+      margin-bottom: 32px;
+    }
+
+    .search-header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      color: #0b2b3b;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .search-header h1 i {
+      color: #2c7da0;
+      font-size: 28px;
+    }
+
+    /* filter row */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: white;
+      padding: 8px 20px 20px 20px;
+      border-radius: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 2px rgba(0, 0, 0, 0.05);
+      align-items: flex-end;
+    }
+
+    .filter-group {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5e7c97;
+      margin-bottom: 6px;
+    }
+
+    .filter-select, .filter-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #dce5ec;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 500;
+      background-color: #ffffff;
+      color: #1f3b4c;
+      transition: all 0.2s;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .filter-select:focus, .filter-input:focus {
+      outline: none;
+      border-color: #2c7da0;
+      box-shadow: 0 0 0 3px rgba(44,125,160,0.1);
+    }
+
+    .search-btn {
+      background: #2c7da0;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 14px;
+      color: white;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Inter', sans-serif;
+      margin-bottom: 2px;
+    }
+
+    .search-btn:hover {
+      background: #1f5e7a;
+      transform: scale(0.98);
+    }
+
+    /* doctor cards grid */
+    .doctors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 28px;
+      margin-top: 20px;
+    }
+
+    /* card style exactly as per reference: clean, shadow, border-radius */
+    .doctor-card {
+      background: white;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.02), 0 6px 6px rgba(0, 0, 0, 0.03);
+      transition: all 0.25s ease;
+      border: 1px solid #eef3f8;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .doctor-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.1);
+      border-color: #cde3ed;
+    }
+
+    .card-content {
+      padding: 22px 24px 20px 24px;
+    }
+
+    .doctor-name {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0e2e3f;
+      letter-spacing: -0.2px;
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .title-specialty {
+      font-size: 13px;
+      font-weight: 600;
+      color: #2c7da0;
+      background: #e9f2f7;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 14px;
+    }
+
+    /* hospital / location row */
+    .hospital-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 8px 0;
+      font-size: 14px;
+      color: #3f627c;
+      font-weight: 500;
+    }
+
+    .hospital-line i {
+      width: 18px;
+      color: #5685a2;
+      font-size: 14px;
+    }
+
+    .department-list {
+      margin: 12px 0 8px 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #4c6e86;
+      background: #f9fcfd;
+      padding: 8px 12px;
+      border-radius: 16px;
+      border-left: 3px solid #9bc3d4;
+    }
+
+    .dept-text {
+      font-weight: 500;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .exp-fee-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e7f0f5;
+    }
+
+    .exp-box, .fee-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .exp-label, .fee-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: #7f9bb0;
+      letter-spacing: 0.4px;
+    }
+
+    .exp-value, .fee-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1c4e6b;
+    }
+
+    .fee-value {
+      color: #1f7a5a;
+    }
+
+    .location-tag {
+      font-size: 12px;
+      background: #eff6fa;
+      padding: 5px 10px;
+      border-radius: 30px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      color: #2b6c8a;
+    }
+
+    /* buttons row */
+    .card-actions {
+      display: flex;
+      gap: 12px;
+      padding: 8px 24px 24px 24px;
+      border-top: 1px solid #eef3f8;
+      background: white;
+    }
+
+    .btn-profile {
+      flex: 1;
+      background: transparent;
+      border: 1.5px solid #caddf0;
+      padding: 10px 0;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 13px;
+      color: #2c7da0;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-profile:hover {
+      background: #ecf5fa;
+      border-color: #2c7da0;
+    }
+
+    .btn-book {
+      flex: 1;
+      background: #2c7da0;
+      border: none;
+      padding: 10px 0;
+      border-radius: 40px;
+      font-weight: 700;
+      font-size: 13px;
+      color: white;
+      cursor: pointer;
+      transition: 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-book:hover {
+      background: #20627f;
+      transform: scale(0.97);
+    }
+
+    /* empty state */
+    .no-results {
+      text-align: center;
+      padding: 60px 20px;
+      background: white;
+      border-radius: 40px;
+      color: #6988a0;
+      font-weight: 500;
+      grid-column: 1 / -1;
+    }
+
+    /* responsive */
+    @media (max-width: 760px) {
+      body {
+        padding: 20px 16px;
+      }
+      .filter-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .search-btn {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="healthcare-container">
+  <div class="search-header">
+    <h1>
+      <i class="fas fa-stethoscope"></i> 
+      Find a Doctor
+      <span style="font-size: 16px; font-weight: normal; margin-left: auto;"><i class="fas fa-map-marker-alt"></i> India</span>
+    </h1>
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label><i class="fas fa-hospital-user"></i> Filter by Hospital</label>
+        <select id="hospitalFilter" class="filter-select">
+          <option value="all">All Hospitals</option>
+          <option value="Fortis C-Doc">Fortis C-Doc</option>
+          <option value="Fortis Gurgaon">Fortis Gurgaon</option>
+          <option value="Fortis Noida">Fortis Noida</option>
+          <option value="Fortis Manesar">Fortis Manesar</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label><i class="fas fa-microscope"></i> Filter by Speciality</label>
+        <select id="specialtyFilter" class="filter-select">
+          <option value="all">All Specialities</option>
+          <option value="Cardiology">Cardiology / Cardiac Sciences</option>
+          <option value="Gastroenterology">Gastroenterology / GI Surgery</option>
+          <option value="Endocrinology">Endocrinology / Diabetesology</option>
+          <option value="General Surgery">General Surgery / Laparoscopic</option>
+          <option value="Oncology">Oncology / Surgical Oncology</option>
+          <option value="Internal Medicine">Internal Medicine</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label><i class="fas fa-search"></i> Search Doctor</label>
+        <input type="text" id="nameSearch" class="filter-input" placeholder="Doctor name ...">
+      </div>
+      <button id="searchTrigger" class="search-btn"><i class="fas fa-sliders-h"></i> Apply Filters</button>
+    </div>
+  </div>
+
+  <div id="doctorsGridContainer" class="doctors-grid">
+    <!-- dynamic doctor cards injected here -->
+  </div>
+</div>
+
+<script>
+  // ========== DOCTORS DATA ==========
+  // Replicating the exact details from reference image (Dr.Anoop Misra, Dr.(Col)Manjinder Sandhu, etc)
+  // enriched with exact hospital, specialties, fees, experience, locations.
+  const doctorsData = [
+    {
+      id: 1,
+      name: "Dr. Anoop Misra",
+      titleBadge: "EXECUTIVE CHAIRMAN | Fortis C-Doc",
+      specialties: ["Diabetesology/Endocrinology", "Endocrinology", "General Medicine"],
+      hospital: "Fortis C-Doc",
+      location: "Gurgaon",
+      experienceYears: 35,
+      consultationFee: 2000,
+      fullProfileDesc: "Padma Shri awardee, pioneer in diabetes & metabolic disorders. Specializes in endocrinology and internal medicine.",
+      departmentDetail: "Diabetesology/Endocrinology | Endocrinology | General Medicine",
+      locationsAvailable: "Available at Fortis C-Doc, Gurgaon & Fortis Memorial"
+    },
+    {
+      id: 2,
+      name: "Dr. (Col) Manjinder Sandhu",
+      titleBadge: "PRINCIPAL DIRECTOR CARDIOLOGY | Fortis Gurgaon",
+      specialties: ["Cardiac Sciences", "Interventional Cardiology", "Heart Transplant"],
+      hospital: "Fortis Gurgaon",
+      location: "Gurgaon",
+      experienceYears: 40,
+      consultationFee: 2800,
+      fullProfileDesc: "Renowned interventional cardiologist, extensive experience in complex coronary angioplasties and cardiac surgery.",
+      departmentDetail: "Cardiac Sciences | Interventional Cardiology | Adult CTVS",
+      locationsAvailable: "Fortis Gurgaon, Fortis Noida"
+    },
+    {
+      id: 3,
+      name: "Dr. (Prof.) Amit Javed",
+      titleBadge: "PRINCIPAL DIRECTOR & HOD LAP GI, GI ONCO, BARIATRIC & MIS SURGERY | Fortis Gurgaon",
+      specialties: ["General Surgery", "Laparoscopic Surgery", "GI Oncology", "Bariatric Surgery", "Robotic Surgery"],
+      hospital: "Fortis Gurgaon",
+      location: "Gurgaon",
+      experienceYears: 25,
+      consultationFee: 1500,
+      fullProfileDesc: "Expert in minimal access, bariatric and robotic GI surgeries. Head of department.",
+      departmentDetail: "Gastroenterology and Hepatobiliary Sciences | GI, Minimal Access and Bariatric Surgery | Robotic Surgery",
+      locationsAvailable: "Available at 1 different locations"
+    },
+    {
+      id: 4,
+      name: "Dr. Ajay Agarwal",
+      titleBadge: "CHAIRMAN - INTERNAL MEDICINE | Fortis Noida",
+      specialties: ["Internal Medicine", "General Physician"],
+      hospital: "Fortis Noida",
+      location: "Noida",
+      experienceYears: 32,
+      consultationFee: 1800,
+      fullProfileDesc: "Senior consultant in internal medicine, expert in managing complex medical cases and preventive healthcare.",
+      departmentDetail: "Internal Medicine | General Physician | Internal Medicine",
+      locationsAvailable: "Fortis Noida & Fortis Greater Noida"
+    },
+    {
+      id: 5,
+      name: "Dr. Ajay Kaul",
+      titleBadge: "CHAIRMAN CARDIAC SCIENCE | Fortis Noida",
+      specialties: ["Cardiac Sciences", "Adult CTVS", "Heart Transplant", "Vascular Surgery"],
+      hospital: "Fortis Noida",
+      location: "Noida",
+      experienceYears: 38,
+      consultationFee: 3000,
+      fullProfileDesc: "Globally recognized cardiac surgeon, pioneer in beating heart surgery and heart transplants.",
+      departmentDetail: "Cardiac Sciences | Adult CTVS (Cardiothoracic and Vascular Surgery) | Heart Transplant",
+      locationsAvailable: "Fortis Noida, Fortis Escorts"
+    },
+    {
+      id: 6,
+      name: "Dr. Ajay Kumar Kriplani",
+      titleBadge: "PRINCIPAL DIRECTOR & HOD LAP GI,GI ONCO,BARIATRIC & MIS SURGERY | Fortis Gurgaon",
+      specialties: ["General Surgery", "GI Surgery", "Bariatric Surgery", "Surgical Oncology"],
+      hospital: "Fortis Gurgaon",
+      location: "Gurgaon",
+      experienceYears: 27,
+      consultationFee: 2200,
+      fullProfileDesc: "Renowned GI and bariatric surgeon, advanced robotic and laparoscopic procedures.",
+      departmentDetail: "General Surgery | General and Laparoscopic Surgery | GI Oncology | Robotic Surgery",
+      locationsAvailable: "Fortis Gurgaon & Fortis Manesar"
+    },
+    {
+      id: 7,
+      name: "Dr. (Prof.) Neeraj Gupta",
+      titleBadge: "DIRECTOR - GASTROENTEROLOGY | Fortis Manesar",
+      specialties: ["Gastroenterology", "Hepatobiliary Sciences"],
+      hospital: "Fortis Manesar",
+      location: "Manesar",
+      experienceYears: 20,
+      consultationFee: 1600,
+      fullProfileDesc: "Expert in advanced endoscopy and liver disorders.",
+      departmentDetail: "Gastroenterology | Hepatobiliary Sciences | Therapeutic Endoscopy",
+      locationsAvailable: "Fortis Manesar & Fortis Gurgaon"
+    },
+    {
+      id: 8,
+      name: "Dr. Meenakshi Sharma",
+      titleBadge: "DIRECTOR - ONCOLOGY | Fortis C-Doc",
+      specialties: ["Oncology", "Surgical Oncology", "Robotic Surgery"],
+      hospital: "Fortis C-Doc",
+      location: "Gurgaon",
+      experienceYears: 22,
+      consultationFee: 1900,
+      fullProfileDesc: "Specializes in breast oncology, robotic onco-surgeries, and precision oncology.",
+      departmentDetail: "Oncology | Robotic Surgery | Surgical Oncology",
+      locationsAvailable: "Fortis C-Doc, Gurgaon"
+    }
+  ];
+
+  // Helper function to check if doctor matches speciality filter
+  function matchesSpeciality(doctor, filterSpeciality) {
+    if (filterSpeciality === "all") return true;
+    const lowerFilter = filterSpeciality.toLowerCase();
+    // combine all specialties strings
+    const allSpecs = doctor.specialties.join(" ").toLowerCase() + " " + doctor.departmentDetail.toLowerCase();
+    if (lowerFilter === "cardiology" && (allSpecs.includes("cardiac") || allSpecs.includes("cardiology"))) return true;
+    if (lowerFilter === "gastroenterology" && (allSpecs.includes("gastro") || allSpecs.includes("gi "))) return true;
+    if (lowerFilter === "endocrinology" && (allSpecs.includes("endocrin") || allSpecs.includes("diabetes"))) return true;
+    if (lowerFilter === "general surgery" && (allSpecs.includes("general surgery") || allSpecs.includes("laparoscopic") || allSpecs.includes("bariatric"))) return true;
+    if (lowerFilter === "oncology" && (allSpecs.includes("oncology") || allSpecs.includes("oncological"))) return true;
+    if (lowerFilter === "internal medicine" && (allSpecs.includes("internal medicine") || allSpecs.includes("general physician"))) return true;
+    // additional catch for specialties array
+    return doctor.specialties.some(s => s.toLowerCase().includes(lowerFilter));
+  }
+
+  function matchesHospital(doctor, hospitalValue) {
+    if (hospitalValue === "all") return true;
+    // exact match for hospital property or location-related
+    return doctor.hospital === hospitalValue || doctor.location.includes(hospitalValue.replace("Fortis ",""));
+  }
+
+  function matchesName(doctor, searchTerm) {
+    if (!searchTerm.trim()) return true;
+    return doctor.name.toLowerCase().includes(searchTerm.trim().toLowerCase());
+  }
+
+  function renderDoctors(filteredDocs) {
+    const container = document.getElementById('doctorsGridContainer');
+    if (!filteredDocs.length) {
+      container.innerHTML = `<div class="no-results"><i class="fas fa-user-md" style="font-size: 40px; opacity: 0.5; margin-bottom: 16px; display: block;"></i> No doctors match the selected filters.<br> Try adjusting your search criteria.</div>`;
+      return;
+    }
+
+    let cardsHTML = "";
+    filteredDocs.forEach(doc => {
+      // generate specialties preview
+      let primarySpecialtyStr = doc.specialties.slice(0, 2).join(", ");
+      if (doc.specialties.length > 2) primarySpecialtyStr += " +";
+      // department detail text similar to reference
+      const deptLine = doc.departmentDetail.length > 80 ? doc.departmentDetail.substring(0, 80) + "..." : doc.departmentDetail;
+      
+      cardsHTML += `
+        <div class="doctor-card">
+          <div class="card-content">
+            <div class="doctor-name">${doc.name}</div>
+            <div class="title-specialty">${doc.titleBadge}</div>
+            
+            <div class="hospital-line">
+              <i class="fas fa-building"></i> <span>${doc.hospital} | ${doc.location}</span>
+            </div>
+            
+            <div class="department-list">
+              <span class="dept-text"><i class="fas fa-flask"></i> Dept:</span> ${deptLine}
+            </div>
+            
+            <div class="exp-fee-row">
+              <div class="exp-box">
+                <span class="exp-label"><i class="far fa-clock"></i> Experience</span>
+                <span class="exp-value">${doc.experienceYears} Years</span>
+              </div>
+              <div class="fee-box">
+                <span class="fee-label"><i class="fas fa-rupee-sign"></i> Fees</span>
+                <span class="fee-value">₹${doc.consultationFee}</span>
+              </div>
+            </div>
+            
+            <div class="location-tag">
+              <i class="fas fa-map-pin"></i> ${doc.locationsAvailable || "Available at " + doc.hospital + ", " + doc.location}
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-profile" data-doctor='${JSON.stringify(doc).replace(/'/g, "&#39;")}' onclick='viewProfile(this)'>View Full Profile</button>
+            <button class="btn-book" data-doctor-name="${doc.name}" data-fee="${doc.consultationFee}" onclick='bookAppointment(this)'>Book An Appointment</button>
+          </div>
+        </div>
+      `;
+    });
+    container.innerHTML = cardsHTML;
+  }
+
+  // filter logic and refresh
+  let currentDoctors = [...doctorsData];
+
+  function applyFilters() {
+    const hospital = document.getElementById('hospitalFilter').value;
+    const specialty = document.getElementById('specialtyFilter').value;
+    const searchName = document.getElementById('nameSearch').value;
+
+    let filtered = doctorsData.filter(doc => {
+      return matchesHospital(doc, hospital) && matchesSpeciality(doc, specialty) && matchesName(doc, searchName);
+    });
+    renderDoctors(filtered);
+  }
+
+  // global functions for buttons interaction
+  window.viewProfile = function(btnElement) {
+    let doctorDataRaw = btnElement.getAttribute('data-doctor');
+    try {
+      let doctor = JSON.parse(doctorDataRaw);
+      alert(`🩺 Profile: ${doctor.name}\n🏥 ${doctor.titleBadge}\n⭐ Specialties: ${doctor.specialties.join(", ")}\n📅 Experience: ${doctor.experienceYears} years\n💰 Fee: ₹${doctor.consultationFee}\n📍 Location details: ${doctor.locationsAvailable}\n📋 Full details: ${doctor.fullProfileDesc}`);
+    } catch(e) {
+      alert("Detailed profile information available on next screen. (Full profile view)");
+    }
+  };
+
+  window.bookAppointment = function(btnElement) {
+    const docName = btnElement.getAttribute('data-doctor-name') || "Doctor";
+    const fee = btnElement.getAttribute('data-fee') || "standard";
+    alert(`✅ Appointment request sent to ${docName}!\n📞 Consultation fee: ₹${fee}\nOur team will contact you shortly to confirm slot.`);
+  };
+
+  // reset / search button event
+  document.getElementById('searchTrigger').addEventListener('click', applyFilters);
+  // also trigger on input search if desired, but match reference: explicit filter button.
+  document.getElementById('nameSearch').addEventListener('keyup', function(e) {
+    if(e.key === 'Enter') applyFilters();
+  });
+  
+  // initial load
+  applyFilters();
+
+  // optional: dynamic reset for better UX
+  const resetFiltersBtn = document.createElement('button');
+  // not adding extra reset but can provide minor: but keep exact style
+  // minor: add optional clear text icon? but not required. maintain clean.
+</script>
+</body>
+</html>
